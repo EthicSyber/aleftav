@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.4
+
+- **Sanctuary theme**, made in reverence for the Word of God: the gold of the menorah and tekhelet, the
+  blue of the Tabernacle (Exodus 26:1, 28:31), on parchment by day and a deep night blue by night.
+  - A small gold menorah under each chapter title, gold verse numbers and column rules, and Psalm 119:105
+    at the foot of each chapter.
+  - Three themes: **Day**, **Parchment** and **Night**. On a first visit the site follows the device's
+    light or dark setting.
+  - Extra-biblical reading is shown deliberately plainer, without gold or ornaments, so it is clearly set
+    apart from Scripture.
+  - All text colors meet the WCAG AA contrast level.
+- **Navigation in two rows.**
+  - The top row has the name, the sections (Bible, Parsha, Extra Reading), and in the corner search,
+    settings and links to the project on **GitHub** and **PyPI**.
+  - The second row has the reading controls: book, chapter, view, Transliteration, Hebrew/Greek and
+    the translations.
+  - On a phone the links show as icons.
+
 ## 0.1.3
 
 - Python 3.10 or newer is now required. Python 3.9 reached end of life in October 2025 and is no longer

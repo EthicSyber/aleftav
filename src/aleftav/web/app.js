@@ -341,6 +341,7 @@ function renderReader() {
         <button class="round" data-go="${next ? next.id : ""}" ${next ? "" : "disabled"} aria-label="Next chapter"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
       </div>
     </div>
+    <div class="ornament" aria-hidden="true"><span></span><img src="favicon.svg" alt=""><span></span></div>
     ${portionBanner()}
     <p class="chapter-sub">Tap any ${heb ? "Hebrew" : "Greek"} word to spell it out, see what it means in this verse, and see its other possible meanings.</p>
     <div class="legend">
@@ -380,6 +381,8 @@ function renderReader() {
       </section>`;
     }
   }
+  html += `<div class="closing"><img src="favicon.svg" alt="" aria-hidden="true">
+    <q>Thy word is a lamp unto my feet, and a light unto my path.</q><cite>Psalm 119:105</cite></div>`;
   html += `<div class="footer-attr">${S.index.attribution.map(a =>
     `${esc(a.name)}: ${esc(a.by)}, <a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.license)}</a>.`).join("<br>")}</div>`;
 

@@ -157,7 +157,19 @@ See `NOTICE.md`.
 - Escape all text that goes into HTML with `esc()`. Data can contain `<`, `&` and quotes.
 - State lives in `S`. User settings, notes and highlights are in `localStorage` under the `ss.` prefix:
   `ss.opts`, `ss.note.<ref>`, `ss.hl.<ref>`. Don't rename these keys, or users lose their notes.
-- Theme colours are CSS variables at the top of `styles.css`, with light and dark sets.
+- **Theme colours ("Sanctuary")** are CSS variables at the top of `styles.css`: gold (`--gold` for text,
+  `--gold-2` for ornaments) and tekhelet blue (`--accent`). There are three themes, `light` (Day), `sepia`
+  (Parchment) and `dark` (Night); keep these internal names, because users' saved choice uses them.
+  - Gold text must keep at least 4.5:1 contrast on its page colour.
+  - Scripture pages carry the gold ornaments: the menorah under the title, gold verse numbers, and
+    Psalm 119:105 at the foot.
+  - Extra-biblical pages must stay plainer, with no gold and no ornaments, so they are set apart from
+    Scripture.
+- **Navigation** is two rows in `<header class="topbar">`:
+  - `.nav-main` holds the brand, the sections, `.tools` (search and settings) and `.links` (GitHub and
+    PyPI). The links use plain line icons, not the companies' logos.
+  - `.nav-reading` holds book, chapter, view, Transliteration, the Hebrew/Greek chip and the
+    translations. It is hidden on the parsha overview.
 - The original-language column is shown when `S.opts.orig` is on (the chip before the translations, or `O`).
   With it off and transliteration on, the transliteration gets its own column.
 - The transliteration line is shown when `S.opts.translit` is on. The top-bar **Transliteration** button

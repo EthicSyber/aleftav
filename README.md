@@ -62,6 +62,7 @@ God, who says: *"I am Alpha and Omega, the beginning and the end, the first and 
 | **Search** | English words or phrases, Hebrew or Greek (accents optional), transliterations (`ruach`, `logos`), Strong's numbers (`G3056`), or references (`Jn 3:16`) |
 | **Parsha** | This week's Torah portion (annual cycle, Diaspora or Israel), the seven aliyot, maftir and haftarah, 2025–2036 |
 | **Extra-biblical reading** | 1 Enoch, Jubilees, Jasher and 1–4 Maccabees (with the Greek), clearly kept apart from Scripture, each with a full **word index** |
+| **Sanctuary theme** | Gold and tekhelet blue on parchment or night blue, with a small menorah over each chapter; extra-biblical books are shown plainer, set apart from Scripture |
 | **Notes & highlights** | Saved in your browser and exportable |
 | **Your choice of interface** | Website, command line or Python, with light and dark themes on desktop and phone |
 
@@ -107,7 +108,7 @@ To use it on your phone or tablet at home, run `aleftav serve --host 0.0.0.0` an
 
 ## The website
 
-| In the top bar | What it does |
+| In the navigation | What it does |
 |---|---|
 | **Bible · Parsha · Extra Reading** | Switch sections |
 | **Book / chapter** | Pick a passage, or type a reference in the search box (`Ps 23`, `1 Cor 13`) |
@@ -115,7 +116,8 @@ To use it on your phone or tablet at home, run `aleftav serve --host 0.0.0.0` an
 | **Transliteration** | Show or hide how the original sounds, under each verse (key: `T`) |
 | **Hebrew / Greek** | Show or hide the original-language column, to read in English, or English with the transliteration (key: `O`) |
 | **BSB · KJV · YLT** | Choose the translations to show |
-| **⚙︎ Settings** | Theme, Hebrew vowel points, cantillation marks, text size |
+| **⚙︎ Settings** | Theme (Day, Parchment, Night), Hebrew vowel points, cantillation marks, text size |
+| **GitHub · PyPI** | In the top-right corner: the project's source code and its Python package |
 
 - **Tap a Hebrew, Aramaic or Greek word** to open the study panel.
 - **Tap a verse number** for notes and highlights.

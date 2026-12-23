@@ -1,22 +1,29 @@
 /* ---------- Design tokens ---------- */
+/* ---------- Design tokens: "Sanctuary" ----------
+   Gold of the menorah and tekhelet, the blue of the Tabernacle's curtains and the priest's robe
+   (Exodus 26:1, 28:31), on parchment by day and on a deep night blue by night. */
 :root {
-  --paper: #FBF8F3;
-  --surface: #FFFFFF;
-  --surface-2: #F6F1E9;
-  --ink: #1F1B16;
-  --ink-2: #4F473E;
-  --quiet: #6B6258;
-  --line: #E6DFD3;
-  --line-2: #EFE9DF;
-  --accent: #3F4A8A;
-  --accent-ink: #2B3366;
-  --accent-soft: #EEF0F8;
-  --hl: #F6E7A8;
+  --paper: #FAF6EC;
+  --surface: #FFFDF7;
+  --surface-2: #F3ECDD;
+  --ink: #1E1A14;
+  --ink-2: #4A4136;
+  --quiet: #6E6353;
+  --line: #E4DAC6;
+  --line-2: #EEE6D6;
+  --accent: #1F3B73;          /* tekhelet */
+  --accent-ink: #142850;
+  --accent-soft: #E8EDF7;
+  --gold: #8A631A;            /* gold for text: 5:1 contrast on the page */
+  --gold-2: #C9A045;          /* ornament gold */
+  --gold-line: rgba(169, 125, 40, .38);
+  --gold-soft: #F6EDD7;
+  --hl: #F5E2A4;
   --variant: #B4541A;
   --variant-soft: #FBEADD;
   --aram: #2F6E5B;
   --aram-soft: #E2F1EB;
-  --shadow: 0 1px 2px rgba(31, 27, 22, .06), 0 8px 24px rgba(31, 27, 22, .06);
+  --shadow: 0 1px 2px rgba(30, 26, 20, .06), 0 8px 24px rgba(30, 26, 20, .07);
 
   --font-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-read: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -27,30 +34,41 @@
   --panel-w: 420px;
 }
 :root[data-theme="dark"] {
-  --paper: #15171C;
-  --surface: #1C1F26;
-  --surface-2: #232733;
-  --ink: #ECE7DF;
-  --ink-2: #CFC8BD;
-  --quiet: #A39C92;
-  --line: #2E333F;
-  --line-2: #272B36;
-  --accent: #9DA8E8;
-  --accent-ink: #C3CAF5;
-  --accent-soft: #272D4A;
-  --hl: #5A4E1E;
+  --paper: #0E1424;
+  --surface: #131A2C;
+  --surface-2: #1A2237;
+  --ink: #EDE6D6;
+  --ink-2: #CFC6B3;
+  --quiet: #9E9684;
+  --line: #263049;
+  --line-2: #1E273E;
+  --accent: #A6BBEE;
+  --accent-ink: #CBD7F6;
+  --accent-soft: #1F2B4A;
+  --gold: #DDB863;
+  --gold-2: #E9C977;
+  --gold-line: rgba(221, 184, 99, .32);
+  --gold-soft: #2A2717;
+  --hl: #4C411C;
   --variant: #F0A36E;
-  --variant-soft: #3B2A1E;
+  --variant-soft: #3A2A1F;
   --aram: #7FD1B6;
-  --aram-soft: #1F3530;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .3);
+  --aram-soft: #1B3330;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px rgba(0, 0, 0, .35);
 }
 :root[data-theme="sepia"] {
-  --paper: #F3EAD8;
-  --surface: #FAF4E7;
-  --surface-2: #EDE2CC;
-  --line: #DCCFB5;
-  --line-2: #E6DBC4;
+  --paper: #F1E6CF;
+  --surface: #F8F0DE;
+  --surface-2: #EADDC3;
+  --ink: #2A2117;
+  --ink-2: #4E4232;
+  --quiet: #6F604B;
+  --line: #D9C9AA;
+  --line-2: #E4D7BD;
+  --accent-soft: #E3E5EE;
+  --gold: #7E5A15;
+  --gold-soft: #EFE0BE;
+  --hl: #EED79A;
 }
 
 * { box-sizing: border-box; }
@@ -304,7 +322,7 @@ textarea.notebox { width: 100%; min-height: 160px; padding: 12px; border: 1px so
     position: fixed; left: 0; right: 0; bottom: 0; width: auto; height: 62vh; border-left: 0; border-top: 1px solid var(--line);
     border-radius: 18px 18px 0 0; box-shadow: var(--shadow); z-index: 30;
   }
-  .tools { flex: 1 1 100%; max-width: none; }
+  .tools { flex: 1 1 200px; max-width: none; min-width: 0; }
   /* parallel view stacks: original first, then each translation, labelled */
   .par { grid-template-columns: 26px minmax(0, 1fr) !important; }
   .par .colhead { display: none; }
@@ -414,3 +432,74 @@ body[data-mode="extra"] .seg[aria-label="View"] { display: none; }
 /* Original-language column turned off */
 .no-orig .card .o { display: none; }
 .par .cell.tlcell .tlline { margin-top: 0; font-size: calc(var(--read-size) * .92); }
+
+/* ---------- Sanctuary details ---------- */
+.topbar { border-bottom: 1px solid var(--gold-line); }
+.brand { letter-spacing: .01em; }
+.chip[aria-pressed="true"] { border-color: var(--accent); }
+.tabs [role="tab"][aria-selected="true"] { border-bottom-color: var(--gold-2); }
+.chapter-head h1 { font-weight: 600; letter-spacing: .005em; }
+
+/* the ornament under a chapter title: a small menorah between two gold rules */
+.ornament { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; max-width: 360px; }
+.ornament span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-line) 30%, var(--gold-line)); }
+.ornament span:last-child { background: linear-gradient(90deg, var(--gold-line), var(--gold-line) 70%, transparent); }
+.ornament img { width: 20px; height: auto; opacity: .9; }
+
+/* verse numbers and column heads in gold */
+.vnum { color: var(--gold); font-family: var(--font-read); font-weight: 600; font-size: 13px; }
+.vnum:hover { color: var(--accent); }
+.par .colhead { color: var(--gold); border-bottom-color: var(--gold-line); }
+.ilv-head .vnum { color: var(--gold); }
+
+/* the closing verse at the foot of a Scripture chapter */
+.closing { margin: 48px auto 8px; text-align: center; color: var(--ink-2); max-width: 520px; }
+.closing img { width: 22px; height: auto; opacity: .85; display: block; margin: 0 auto 10px; }
+.closing q { font: italic 16px/1.6 var(--font-read); quotes: "\201C" "\201D"; }
+.closing cite { display: block; margin-top: 4px; font: 600 11px var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); font-style: normal; }
+.footer-attr { border-top: 1px solid var(--line-2); padding-top: 14px; }
+
+/* selected word and study panel */
+.w.sel { background: var(--accent); color: #FFFDF7; }
+:root[data-theme="dark"] .w.sel { color: #0E1424; }
+.wp-head .big { color: var(--ink); }
+
+/* Extra-biblical reading is kept visibly plainer than Scripture: no gold, no ornaments */
+body[data-mode="extra"] .vnum { color: var(--quiet); font-family: var(--font-ui); font-size: 12px; }
+body[data-mode="extra"] .par .colhead { color: var(--quiet); border-bottom-color: var(--line); }
+.xbanner { background: var(--surface-2); border: 1px solid var(--line); border-left: 3px solid var(--quiet); }
+
+/* ---------- Navigation: two rows ----------
+   Top row: the name, the sections, and in the corner search, settings and the project links.
+   Second row: the reading controls for the passage on screen. */
+.topbar { display: block; padding: 0; border-bottom: 1px solid var(--gold-line); }
+.nav-main { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 24px; }
+.nav-reading {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 24px;
+  border-top: 1px solid var(--line-2); background: color-mix(in srgb, var(--surface) 55%, var(--paper));
+}
+.nav-main .tools { flex: 0 1 380px; min-width: 200px; max-width: 420px; }
+.nav-main .seg button[aria-pressed="true"] { color: var(--accent-ink); box-shadow: inset 0 -2px 0 var(--gold-2), 0 1px 2px rgba(0, 0, 0, .08); }
+.brand { font-size: 20px; }
+.links { display: flex; align-items: center; gap: 2px; }
+.link-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 10px;
+  border: 1px solid transparent; color: var(--ink-2); text-decoration: none; font-size: 13px; font-weight: 500;
+}
+.link-btn:hover { color: var(--accent-ink); background: var(--gold-soft); border-color: var(--gold-line); }
+.link-btn svg { flex: none; }
+body[data-mode="parsha"] .nav-reading { display: none; }
+@media (max-width: 1180px) {
+  .link-btn span { display: none; }
+  .link-btn { padding: 0 8px; }
+}
+@media (max-width: 860px) {
+  .nav-main, .nav-reading { padding-left: 14px; padding-right: 14px; }
+  .nav-main .tools { flex: 1 1 160px; min-width: 0; max-width: none; }
+  .link-btn span { display: none; }
+  .link-btn { padding: 0 7px; }
+  .nav-main { gap: 10px 10px; }
+  .brand { font-size: 18px; }
+  .brand-mark { width: 22px; margin-right: 6px; }
+  .nav-main .seg button { padding: 0 10px; }
+}

@@ -104,13 +104,14 @@ aleftav serve
 Aleftav is running at http://localhost:8000/  (press Ctrl+C to stop)
 ```
 
-Your browser opens the site. In the top bar:
+Your browser opens the site. The top row has the sections, search, settings, and links to the project on GitHub and PyPI. The second row has the reading controls:
 
 - **Bible / Parsha / Extra Reading** switch sections.
 - **Parallel / Interlinear** switch between columns and word cards.
 - **Transliteration** shows or hides how the Hebrew and Greek sound, under every verse. The `T` key does the same.
 - **Hebrew / Greek** (the first chip before the translations) shows or hides the original-language column. With it off you can read in English only, or in English with the transliteration in its own column. The `O` key does the same.
 - **BSB / KJV / YLT** choose which translations to show.
+- **⚙︎ Settings** has the theme (Day, Parchment or Night), Hebrew vowel points and accent marks, and text size.
 - Tap any Hebrew, Aramaic or Greek word to study it. Tap a verse number for notes and highlights.
 
 | Option | Default | |
