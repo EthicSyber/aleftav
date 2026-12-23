@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Python 3.10 or newer is now required. Python 3.9 reached end of life in October 2025 and is no longer
+  available on GitHub's build machines. The automatic checks test 3.10 and 3.14.
+
 ## 0.1.2
 
 - **Hebrew / Greek column on and off:** a chip before the translations (or the `O` key). With it off, read

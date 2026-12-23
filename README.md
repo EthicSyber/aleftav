@@ -89,7 +89,7 @@ God, who says: *"I am Alpha and Omega, the beginning and the end, the first and 
 
 ## Quick start
 
-You need Python 3.9 or newer.
+You need Python 3.10 or newer.
 
 ```bash
 pipx install aleftav        # or: pip install aleftav

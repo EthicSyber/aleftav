@@ -7,7 +7,7 @@ name = "aleftav-parsha"
 version = "2026.12.0"
 description = "Data for Aleftav: weekly Torah portions (parsha), aliyot, haftarot and the 2025-2036 schedule."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "CC-BY-4.0"
 license-files = ["LICENSE.md"]
 authors = [{ name = "Aleftav contributors" }]

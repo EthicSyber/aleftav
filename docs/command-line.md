@@ -24,7 +24,7 @@ Everything works offline once it's installed.
 
 ## Install
 
-You need Python 3.9 or newer. On a Mac, `python3` is already there.
+You need Python 3.10 or newer. On a Mac, `python3` is already there.
 
 **Recommended: pipx**, which keeps Aleftav in its own space and puts the `aleftav` command on your path:
 
