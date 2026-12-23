@@ -106,9 +106,11 @@ def build_parsha():
             if wk.get("haft"):
                 # skip a range that names a verse that doesn't exist (Hebcal's data has "Isaiah 4:20" as part
                 # of a Ki Teitzei haftarah; Isaiah 4 has 6 verses), rather than guess what was meant
+                def verse_key(x):                       # "4:5a" -> "4.5" (no backslash in f-strings before 3.12)
+                    c, v = x.split(":")
+                    return f"{int(c)}.{int(re.sub(r'[^0-9]', '', v))}"
                 ok = [h for h in wk["haft"] if HEBCAL_BOOKS.get(h["k"]) and all(
-                    (HEBCAL_BOOKS[h["k"]], f"{int(x.split(':')[0])}.{int(re.sub(r'\D', '', x.split(':')[1]))}") in rev
-                    for x in (h["b"], h["e"]))]
+                    (HEBCAL_BOOKS[h["k"]], verse_key(x)) in rev for x in (h["b"], h["e"]))]
                 for h in wk["haft"]:
                     if h not in ok:
                         warnings.append(f"skipped haftarah range {h['k']} {h['b']}-{h['e']} ({wk['name']})")
