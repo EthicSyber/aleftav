@@ -69,11 +69,13 @@ node scripts/gen_parsha.mjs sources/hebcal/parsha_raw.json
 python3 scripts/build_extra.py               # parsha + extra reading -> data/
 python3 scripts/build_xindex.py              # extra-reading word index -> data/extra/idx/
 
-# release
-python3 scripts/stage_data.py                # copies data/ into packages/*/src/*/data
-for p in packages/aleftav-bible packages/aleftav-parsha packages/aleftav-extra .; do python3 -m build --outdir dist "$p"; done
-python3 -m twine check dist/* && python3 -m twine upload dist/*
+# release (full steps: docs/releasing.md)
+python3 scripts/stage_data.py                # data packages: copy data/ in, build, twine upload from the maintainer's Mac
+git tag vX.Y.Z && git push origin vX.Y.Z     # program: .github/workflows/release.yml publishes to PyPI (trusted publishing)
 ```
+
+The release workflow fails if the tag doesn't match the version in both `pyproject.toml` and
+`src/aleftav/__init__.py`.
 
 Versions:
 

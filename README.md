@@ -271,15 +271,7 @@ python3 scripts/build_xindex.py                  # extra-biblical word index
 PYTHONPATH=src python3 tests/test_basic.py       # tests
 ```
 
-Releasing:
-
-```bash
-python3 scripts/stage_data.py                    # copy data/ into the data packages
-for p in packages/aleftav-bible packages/aleftav-parsha packages/aleftav-extra .; do
-  python3 -m build --outdir dist "$p"
-done
-python3 -m twine upload dist/*
-```
+Releasing to PyPI: see **[docs/releasing.md](docs/releasing.md)**. The data packages are uploaded from your computer, and the program is published automatically when you push a version tag (`git tag v0.1.1 && git push origin v0.1.1`).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CLAUDE.md](CLAUDE.md) for conventions and the project's scope rules.
 
