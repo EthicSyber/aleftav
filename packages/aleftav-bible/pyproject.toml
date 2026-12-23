@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aleftav-bible"
+version = "2026.12.0"
+description = "Data for Aleftav: the Bible in Hebrew, Aramaic and Greek with STEPBible tagging and lexicons, and the BSB, KJV and YLT."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "CC-BY-4.0"
+license-files = ["LICENSE.md"]
+authors = [{ name = "Aleftav contributors" }]
+classifiers = ["Topic :: Religion", "Programming Language :: Python :: 3"]
+
+[project.urls]
+Source = "https://github.com/EthicSyber/aleftav"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aleftav_bible"]
+artifacts = ["src/aleftav_bible/data/**"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/aleftav_bible", "README.md", "LICENSE.md"]
+artifacts = ["src/aleftav_bible/data/**"]

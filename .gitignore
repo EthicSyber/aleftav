@@ -1,0 +1,10 @@
+# Built data is large; it is published as the aleftav-bible / -parsha / -extra packages and as a release zip.
+/data/
+/sources/
+/packages/*/src/*/data/
+dist/
+build/
+*.egg-info/
+__pycache__/
+scripts/node_modules/
+.DS_Store

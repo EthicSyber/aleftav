@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aleftav"
+version = "0.1.0"
+description = "Read and study the Bible in Hebrew, Aramaic and Greek, with transliteration, word meanings, parsha readings and a website you run on your own computer."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT AND OFL-1.1"
+license-files = ["LICENSE", "NOTICE.md", "src/aleftav/web/fonts/LICENSE-*.txt"]
+authors = [{ name = "Aleftav contributors" }]
+keywords = ["bible", "hebrew", "greek", "aramaic", "transliteration", "interlinear", "strongs", "lexicon", "concordance", "parsha", "torah", "septuagint", "maccabees", "enoch"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Religion",
+  "Intended Audience :: Education",
+  "Natural Language :: English",
+  "Natural Language :: Hebrew",
+  "Natural Language :: Greek",
+  "Programming Language :: Python :: 3",
+  "Topic :: Religion",
+  "Topic :: Text Processing :: Linguistic",
+]
+# The data lives in separate packages so each carries its own license and stays under PyPI's size limit.
+dependencies = [
+  "aleftav-bible>=2026.12",
+  "aleftav-parsha>=2026.12",
+  "aleftav-extra>=2026.12",
+]
+
+[project.scripts]
+aleftav = "aleftav.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/EthicSyber/aleftav"
+Source = "https://github.com/EthicSyber/aleftav"
+Documentation = "https://github.com/EthicSyber/aleftav/tree/main/docs"
+Issues = "https://github.com/EthicSyber/aleftav/issues"
+Changelog = "https://github.com/EthicSyber/aleftav/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aleftav"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/aleftav", "scripts", "docs", "tests", "README.md", "CLAUDE.md", "CHANGELOG.md", "LICENSE", "NOTICE.md", "start.sh", "Start Aleftav.command"]
+exclude = ["src/aleftav/web/data"]

@@ -1,0 +1,566 @@
+# Python reference
+
+Everything Aleftav can do from Python. The examples show real output from the installed data.
+
+```python
+import aleftav                         # the Bible
+from aleftav import parsha, extra      # Torah portions; extra-biblical reading (not Scripture)
+```
+
+**Contents**
+
+- [Getting started](#getting-started)
+- [References: how to name a passage](#references-how-to-name-a-passage)
+- [Reading the Bible](#reading-the-bible): `text`, `verse`, `passage`, `chapter`
+- [Verses and words](#verses-and-words): `Verse`, `Word`
+- [Books and translations](#books-and-translations): `books`, `book`, `translations`, `parse_ref`, `ref_label`
+- [Dictionary and concordance](#dictionary-and-concordance): `lexicon`, `lexicon_all`, `concordance`, `lookup`, `describe_grammar`
+- [Search](#search): `search`, `Hit`, `fold`
+- [Parsha: `aleftav.parsha`](#parsha-aleftavparsha)
+- [Extra-biblical reading: `aleftav.extra`](#extra-biblical-reading-aleftavextra)
+- [Errors](#errors)
+- [Where the data comes from at run time](#where-the-data-comes-from-at-run-time)
+- [Recipes](#recipes)
+
+---
+
+## Getting started
+
+```bash
+pip install aleftav
+```
+
+```python
+>>> import aleftav
+>>> aleftav.text("John 3:16", "KJV")
+'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.'
+
+>>> v = aleftav.verse("Gen 1:1")
+>>> v.original
+'בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃'
+>>> v.transliteration
+"bereshit bara' 'elohim 'et hashamayim ve'et ha'aretz"
+>>> [(w.reading, w.gloss) for w in v.words][:3]
+[('bereshit', 'in beginning'), ("bara'", 'he created'), ("'elohim", 'God')]
+```
+
+Data loads lazily: nothing is read until you ask for it, and files already read are cached.
+
+---
+
+## References: how to name a passage
+
+Every function that takes a reference accepts the forms people usually write:
+
+| You write | Means |
+|---|---|
+| `"John 3:16"`, `"Jn 3:16"`, `"jhn 3.16"` | one verse |
+| `"Ps 23"`, `"Psalm 23"` | a whole chapter |
+| `"1 Cor 13:4-7"` | a range of verses in one chapter |
+| `"Gen 1:31-2:3"` | a range across chapters |
+| `"Gen 1-3"` | several whole chapters |
+| `"Jude 5"`, `"Obadiah 3"` | one-chapter books: the number is the verse |
+
+Books can be given by name (`"Song of Songs"`), by the three-letter id (`"Sng"`), by common abbreviations
+(`"Matt"`, `"1 Kgs"`, `"Phil"`, `"Rev"`), or by any unambiguous start of the name (`"Deut"`, `"Eccles"`).
+
+Internally a verse is identified by a **ref string** `"Book.chapter.verse"` using the three-letter book id:
+`"Jhn.3.16"`, `"Gen.1.1"`, `"Psa.3.0"`. Chapters are `"Jhn.3"`.
+
+**Verse numbers** follow the English (KJV-style) numbering. Where Hebrew Bibles number a verse
+differently, `Verse.hebrew_number` gives the Hebrew number. **Psalm titles** are verse `0`.
+
+---
+
+## Reading the Bible
+
+### `aleftav.text(ref, translation="BSB") -> str`
+
+English text of a reference, verses joined by spaces.
+
+```python
+>>> aleftav.text("Ps 23:1", "KJV")             # the KJV text puts the psalm title in verse 1
+'A Psalm of David. The Lord is my shepherd; I shall not want.'
+>>> aleftav.text("Gen 1:1-2", "YLT")[:80]
+"In the beginning of God's preparing the heavens and the earth-- the earth hath ex"
+```
+
+`translation` is `"BSB"` (Berean Standard Bible), `"KJV"` or `"YLT"` (Young's Literal Translation).
+
+### `aleftav.verse(ref) -> Verse`
+
+One verse. If `ref` is a range, the first verse is returned.
+
+```python
+>>> v = aleftav.verse("John 1:1")
+>>> v.label
+'John 1:1'
+>>> v.transliteration
+'en archē ēn ho logos kai ho logos ēn pros ton theon kai theos ēn ho logos'
+```
+
+### `aleftav.passage(ref) -> list[Verse]`
+
+Every verse in a reference.
+
+```python
+>>> [v.label for v in aleftav.passage("Gen 1:31-2:3")]
+['Genesis 1:31', 'Genesis 2:1', 'Genesis 2:2', 'Genesis 2:3']
+```
+
+### `aleftav.chapter(book, number) -> list[Verse]`
+
+Every verse of one chapter. `book` is anything `aleftav.book()` accepts.
+
+```python
+>>> len(aleftav.chapter("Psalms", 119))
+176
+>>> aleftav.chapter("Ps", 3)[0].verse          # Psalm 3 starts with its title
+0
+```
+
+---
+
+## Verses and words
+
+### `class Verse`
+
+| Field / property | Type | Meaning |
+|---|---|---|
+| `book` | `str` | Book id, e.g. `"Gen"` |
+| `chapter` | `int` | Chapter number |
+| `verse` | `int` | Verse number; `0` is a psalm's title |
+| `words` | `list[Word]` | The Hebrew/Aramaic or Greek words, in order |
+| `translations` | `dict[str, str]` | `{"BSB": ..., "KJV": ..., "YLT": ...}` |
+| `hebrew_number` | `str` | `"3.1"` when the Hebrew Bible numbers this verse differently (here Joel 2:28 = Hebrew 3:1); otherwise `""` |
+| `ref` | `str` | `"Gen.1.1"` |
+| `label` | `str` | `"Genesis 1:1"`; titles read `"Psalms 3, title"` |
+| `original` | `str` | The original-language text, with Hebrew words joined by a maqaf (־) kept together |
+| `transliteration` | `str` | The whole verse in English letters, the same line the website shows when **Transliteration** is on |
+| `text(translation="BSB")` | `str` | One translation's text, or `""` |
+
+```python
+>>> v = aleftav.verse("Mal 4:5")
+>>> v.hebrew_number
+'3.23'
+```
+
+### `class Word`
+
+One word as written in the verse.
+
+| Field / property | Type | Meaning |
+|---|---|---|
+| `i` | `int` | Position in the verse, from 1 |
+| `text` | `str` | As written: Hebrew with vowel points and cantillation marks; Greek with accents |
+| `translit` | `str` | STEP-style transliteration: syllables split by dots, the stressed Hebrew syllable capitalised (`"ba.Ra'"`) |
+| `reading` | `str` | The same, for reading aloud: no dots, lower case (`"bara'"`) |
+| `gloss` | `str` | English meaning **in this verse** (`"he created"`) |
+| `sense` | `str` | The dictionary meaning of the main word (`"to create"`) |
+| `strong` | `str` | Extended Strong's number (`"H1254A"`, `"G3056"`); the trailing letter picks one sense or person |
+| `grammar` | `str` | Morphology code (`"HVqp3ms"`, `"N-NSM"`); see `describe_grammar()` |
+| `lang` | `str` | `"Hebrew"`, `"Aramaic"` or `"Greek"` |
+| `parts` | `list[dict]` | Hebrew prefixes and suffixes (`{"text": "בְּ", "gloss": "in", "strong": "H9003", ...}`), or the parts of a Greek crasis word |
+| `editions` | `str` | Greek only: the printed editions that include the word, e.g. `"NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz"` |
+| `lexicon()` | `dict \| None` | Shortcut for `aleftav.lexicon(word.strong)` |
+
+```python
+>>> w = aleftav.verse("Gen 1:1").words[1]
+>>> w.text, w.reading, w.gloss, w.strong, w.lang
+('בָּרָ֣א', "bara'", 'he created', 'H1254A', 'Hebrew')
+>>> aleftav.describe_grammar(w.grammar)
+'Function=Verb ; Stem=Qal (hence Action=Simple; Voice=Active); Form=Perfect (hence Tense=Past/present; Mood=Indicative); Person=Third; Gender=Masculine; Number=Singular'
+```
+
+A word that is read but not written (a few *Qere* places in the Hebrew) has `text == "[ ]"`.
+
+---
+
+## Books and translations
+
+### `aleftav.books() -> list[Book]`
+
+All 66 books, Genesis to Revelation.
+
+### `aleftav.book(name) -> Book`
+
+One book, by name, id or abbreviation. Raises `KeyError` if nothing matches.
+
+```python
+>>> aleftav.book("1 Cor")
+Book(id='1Co', name='1 Corinthians', testament='NT', lang='grc', chapters=[1, 2, ..., 16])
+```
+
+`class Book` fields: `id`, `name`, `testament` (`"OT"`/`"NT"`), `lang` (`"hbo"` for Hebrew/Aramaic,
+`"grc"` for Greek), `chapters` (`list[int]`).
+
+### `aleftav.translations() -> list[dict]`
+
+```python
+>>> [(t["id"], t["name"]) for t in aleftav.translations()]
+[('BSB', 'Berean Standard Bible'), ('KJV', 'King James Version'), ('YLT', "Young's Literal Translation (1898)")]
+```
+
+Each also has `license`, `lang` and `langName`.
+
+### `aleftav.parse_ref(ref) -> tuple`
+
+`(book_id, chapter1, verse1, chapter2, verse2)`. Verses are `None` when the reference names whole chapters.
+
+```python
+>>> aleftav.parse_ref("Gen 1:31-2:3")
+('Gen', 1, 31, 2, 3)
+>>> aleftav.parse_ref("Ps 23")
+('Psa', 23, None, 23, None)
+>>> aleftav.parse_ref("Jude 5")
+('Jud', 1, 5, 1, 5)
+```
+
+### `aleftav.ref_label(ref) -> str`
+
+```python
+>>> aleftav.ref_label("Jhn.3.16"), aleftav.ref_label("Psa.3.0")
+('John 3:16', 'Psalms 3, title')
+```
+
+---
+
+## Dictionary and concordance
+
+Strong's numbers can be written loosely: `"h430"`, `"H0430"`, `"H430G"` and `"G3056"` all work.
+Aleftav uses STEPBible's **extended** Strong's numbers, where a trailing letter separates senses or
+people that share one classic number (`H0430G` "God", `H0430H` in a compound name, and so on).
+
+### `aleftav.lexicon(strong) -> dict | None`
+
+The dictionary entry. If you give a plain number, you get its first sense.
+
+```python
+>>> e = aleftav.lexicon("H7225")
+>>> e["lemma"], e["translit"], e["gloss"], e["lang"]
+('רֵאשִׁית', 're.shit', 'first: beginning', 'Hebrew')
+>>> [s["gloss"] for s in e["senses"]]
+['first: beginning', 'first: best']
+```
+
+Keys: `id`, `estrong`, `lemma`, `translit`, `gloss`, `lang`, `morph`, `def` (the full definition as HTML,
+from Brown-Driver-Briggs for Hebrew or Abbott-Smith for Greek, with STEPBible's additions), `senses`.
+
+### `aleftav.lexicon_all(strong) -> list[dict]`
+
+Every entry under a number, one per sense letter.
+
+```python
+>>> [x["id"] for x in aleftav.lexicon_all("H0430")]
+['H0430G', 'H0430H', 'H0430I']
+```
+
+### `aleftav.concordance(strong) -> list[tuple[str, int, str]]`
+
+Every place a word occurs: `(ref, word position, gloss there)`. A plain number covers all its senses.
+
+```python
+>>> aleftav.concordance("H7225")[:3]
+[('Gen.1.1', 1, 'in beginning'), ('Gen.10.10', 2, '[the] beginning of'), ('Gen.49.3', 5, 'and [the] beginning of')]
+>>> len(aleftav.concordance("G3056"))
+332
+```
+
+To get the verse: `aleftav.verse(ref).words[position - 1]`.
+
+### `aleftav.lookup(word) -> list[dict]`
+
+Find dictionary words from a Hebrew or Greek spelling (accents and vowel points optional), a
+transliteration, or a Strong's number.
+
+```python
+>>> [(x["lemma"], x["gloss"], x["count"]) for x in aleftav.lookup("ruach")]
+[('רִיחַ', 'to smell', 11), ('רוּחַ', 'spirit', 216), ('רוּחַ', 'spirit: breath', 145), ...]
+>>> aleftav.lookup("λογος")[0]["strong"]
+'G3056'
+```
+
+Each result: `id`, `lemma`, `translit`, `gloss`, `strong`, `count` (occurrences), `first` (ref of the first one).
+
+### `aleftav.describe_grammar(code) -> str`
+
+A morphology code in plain words. Hebrew codes with several parts (`"HR/Ncfsa"`) are described part by part,
+separated by `" | "`.
+
+```python
+>>> aleftav.describe_grammar("N-DSF")
+'Function=Noun; Case=Dative; Number=Singular; Gender=Feminine'
+```
+
+---
+
+## Search
+
+### `aleftav.search(query, translations=None, limit=None) -> list[Hit]`
+
+Verses whose text contains **every word** of the query as whole words, in any order. Wrap the query in
+double quotes for an exact phrase. Case and punctuation are ignored. Searches all three translations
+unless you pass a list.
+
+```python
+>>> hits = aleftav.search('"living water"', translations=["KJV"])
+>>> [h.label for h in hits]
+['John 4:10', 'John 4:11', 'John 7:38']
+>>> len(aleftav.search("faith hope love"))       # verses with all three words, across BSB, KJV and YLT
+9
+```
+
+### `class Hit`
+
+`ref`, `translation`, `text`, and the property `label` (`"John 4:10"`).
+
+To search the **Hebrew or Greek**, use `lookup()` to find the word, then `concordance()` for every place
+it occurs.
+
+### `aleftav.fold(s) -> str`
+
+The normalisation search uses: lower case, accents and vowel points removed, punctuation removed.
+
+```python
+>>> aleftav.fold("Λόγος"), aleftav.fold("רוּחַ")
+('λογος', 'רוח')
+```
+
+---
+
+## Parsha: `aleftav.parsha`
+
+Weekly Torah portions, annual cycle, from Hebcal.com. The schedule covers 2025–2036, for the Diaspora and
+for Israel. Verse ranges are in English numbering, so they work directly with `aleftav.passage()`.
+
+### `parsha.this_week(date=None, israel=False) -> Week | None`
+
+The portion for the coming Shabbat, or for `date` if it is a Shabbat. `date` can be a `datetime.date` or
+an ISO string. Returns `None` after the end of the schedule.
+
+```python
+>>> wk = parsha.this_week("2026-12-22")
+>>> wk.date, wk.name, wk.portion.summary
+('2026-12-26', 'Vayechi', 'Genesis 47:28-50:26')
+```
+
+### `parsha.portion(name) -> Portion`
+
+By name, ignoring case, spaces and hyphens: `"Lech Lecha"`, `"lech-lecha"`. Combined portions have their own
+entries: `"Vayakhel-Pekudei"`.
+
+### `parsha.portions() -> list[Portion]`
+
+All portions in order, including the combined ones.
+
+### `parsha.schedule(israel=False) -> list[Week]`
+
+Every Shabbat reading in the schedule.
+
+### `class Week`
+
+`date` (ISO string), `name`, `portion`.
+
+### `class Portion`
+
+| Field / method | Meaning |
+|---|---|
+| `name`, `hebrew` | `"Bereshit"`, `"בְּרֵאשִׁית"` |
+| `number` | 1–54 in the annual cycle |
+| `parts` | The single portions that make up a combined one |
+| `summary` | `"Genesis 1:1-6:8"` |
+| `aliyot` | `[{"n": 1, "r": ["Gen", 1, 1, 2, 3]}, ...]`; `r` is `[book, chapter1, verse1, chapter2, verse2]` |
+| `maftir` | The maftir range, in the same form |
+| `haftarah`, `haftarah_sephardic` | Haftarah readings (Sephardic is the same as Ashkenazi unless it differs) |
+| `ranges()` | The aliyot ranges as lists |
+| `refs()` | The aliyot as reference strings, ready for `aleftav.passage()` |
+
+```python
+>>> p = parsha.portion("Vayechi")
+>>> p.refs()[:2]
+['Gen 47:28-48:9', 'Gen 48:10-16']
+>>> for v in aleftav.passage(p.refs()[0])[:1]:
+...     print(v.label, v.transliteration)
+```
+
+### `parsha.attribution() -> dict`
+
+The credit line for the schedule (Hebcal.com, CC BY 4.0).
+
+---
+
+## Extra-biblical reading: `aleftav.extra`
+
+> **Not part of the Bible.** 1 Enoch, Jubilees, Jasher and 1–4 Maccabees are included as historical and
+> background reading. They're kept apart from Scripture: separate module, separate data package, and
+> `extra.NOTICE` to show with them.
+
+```python
+>>> extra.NOTICE
+'Extra-biblical reading. Not part of the Bible; included as historical and background reading, kept separate from Scripture.'
+```
+
+### Books
+
+| id | Book | Chapters | English | Greek |
+|---|---|---|---|---|
+| `1En` | 1 Enoch | 107 (no 44) | `CHA` R. H. Charles | — |
+| `Jub` | Jubilees | 50 | `CHA` R. H. Charles | — |
+| `Jsr` | Jasher (Sefer haYashar) | 91 | `JSH` 1840 translation | — |
+| `1Ma` | 1 Maccabees | 16 | `KJV` Apocrypha, `BRE` Brenton | Swete |
+| `2Ma` | 2 Maccabees | 15 | `KJV`, `BRE` | Swete |
+| `3Ma` | 3 Maccabees | 7 | `BRE` | Swete |
+| `4Ma` | 4 Maccabees | 18 | `BRE` | Swete |
+
+### `extra.books() -> list[ExtraBook]` / `extra.book(name) -> ExtraBook`
+
+`book()` accepts ids and names: `"1Ma"`, `"1 Maccabees"`, `"1 Macc"`, `"Enoch"`, `"Jubilees"`, `"Jasher"`.
+
+`class ExtraBook`: `id`, `name`, `chapters`, `about` (a short neutral background note), `translations`
+(list of `{"id", "name", "license"}`), `greek` (`True` for 1–4 Maccabees).
+
+### `extra.chapter(book, number) -> list[ExtraVerse]` / `extra.passage(ref) -> list[ExtraVerse]`
+
+```python
+>>> v = extra.passage("1 Maccabees 4:59")[0]
+>>> v.label, list(v.texts)
+('1 Maccabees 4:59', ['KJV', 'BRE'])
+>>> v.greek[:39]
+'καὶ ἔστησεν Ἰούδας καὶ οἱ ἀδελφοὶ αὐτοῦ'
+```
+
+`passage()` takes `"Book chapter"`, `"Book chapter:verse"` or `"Book chapter:verse-verse"`.
+
+`class ExtraVerse`: `book`, `chapter`, `verse`, `texts` (`{source id: English text}`), `greek` (`""` when
+there is none), and the properties `ref` (`"1Ma.4.59"`) and `label`.
+
+### Word index
+
+Every English word in every book, and for 1–4 Maccabees every Greek word form, with each verse it is in.
+
+#### `extra.occurrences(word, book=None) -> list[str]`
+
+Refs for a word, in one book or in all of them. Greek is detected automatically; accents are optional.
+
+```python
+>>> extra.occurrences("Judas", book="1Ma")[:3]
+['1Ma.2.4', '1Ma.2.66', '1Ma.3.1']
+>>> extra.occurrences("Ἰούδας", book="1Ma")[:3]
+['1Ma.2.4', '1Ma.2.66', '1Ma.3.1']
+>>> len(extra.occurrences("Watchers", book="1 Enoch"))
+14
+```
+
+English words are matched whole and without case; a possessive `'s` is dropped (`Judas's` counts as
+`judas`). Greek is matched by **form** (`Ἰούδας`, `Ἰούδα` and `Ἰούδαν` are separate entries).
+
+#### `extra.word_index(book, lang="en") -> dict[str, IndexEntry]`
+
+The whole index for a book. `lang` is `"en"` or `"grc"` (Maccabees only). Keys are folded forms.
+
+```python
+>>> e = extra.word_index("1Ma", "grc")["ιουδας"]
+>>> e.display, e.count, e.refs[:3], e.strongs[:2]
+('Ἰούδας', 57, ['2:4', '2:66', '3:1'], ['G2455G', 'G2455H'])
+```
+
+`class IndexEntry`: `key`, `display` (the usual spelling), `refs` (`"chapter:verse"` strings, one per
+verse), `count`, `strongs`. For Greek, `strongs` lists New Testament dictionary words spelled the same
+way. That match is **by spelling only**, so check the context; use `aleftav.lexicon()` on one of them for a
+meaning.
+
+#### `extra.top_words(book, lang="en", n=50) -> list[IndexEntry]`
+
+The most frequent words. Small words like *the* and *and* are included, so filter them if you need to.
+
+### `extra.search(query, books_=None) -> list[tuple[str, str, str]]`
+
+English text search: `(ref, source id, text)`. Accents and case are ignored.
+
+```python
+>>> extra.search("Watchers", ["1 Enoch"])[0][:2]
+('1En.1.5', 'CHA')
+```
+
+### `extra.attribution() -> list[dict]`
+
+Credits and licenses for every extra-reading source.
+
+---
+
+## Errors
+
+| Exception | When |
+|---|---|
+| `KeyError` | Unknown book (`"No book called 'Hezekiah'"`), portion, or extra-reading book or chapter |
+| `ValueError` | A reference that can't be read, a chapter the book doesn't have, or something that isn't a Strong's number |
+| `aleftav.DataNotInstalled` | A data package is missing; the message says what to `pip install` (it is a `RuntimeError`) |
+
+---
+
+## Where the data comes from at run time
+
+Aleftav looks for its data in this order, and uses the first place that has each file:
+
+1. The folder in the environment variable `ALEFTAV_DATA`, if set.
+2. `./data` next to `src/` when running from a source checkout.
+3. The installed packages `aleftav-bible`, `aleftav-parsha` and `aleftav-extra`.
+
+```bash
+ALEFTAV_DATA=~/my-aleftav-build python -c "import aleftav; print(aleftav.text('Gen 1:1'))"
+```
+
+Each section works on its own: without `aleftav-extra` installed, the Bible and parsha still work, and
+`aleftav.extra` raises `DataNotInstalled`.
+
+---
+
+## Recipes
+
+**Print a passage with transliteration under each verse**
+
+```python
+for v in aleftav.passage("Num 6:24-26"):
+    print(v.label)
+    print("  ", v.original)
+    print("  ", v.transliteration)
+    print("  ", v.text("KJV"))
+```
+
+**Every English rendering of a Hebrew word, with counts**
+
+Glosses are the phrase used in each verse, so they include small words like "his" or "your".
+
+```python
+from collections import Counter
+print(Counter(g.strip(",.;:") for _, _, g in aleftav.concordance("H2617")).most_common(3))   # chesed
+# [('covenant loyalty his', 54), ('covenant loyalty', 44), ('covenant loyalty your', 32)]
+```
+
+**This week's portion, aliyah by aliyah**
+
+```python
+wk = parsha.this_week()
+for n, ref in enumerate(wk.portion.refs(), 1):
+    verses = aleftav.passage(ref)
+    print(f"Aliyah {n}: {ref} ({len(verses)} verses)")
+```
+
+**Which extra-reading books mention a name, and how often**
+
+```python
+for b in extra.books():
+    n = len(extra.occurrences("Michael", book=b.id))
+    if n:
+        print(b.name, n)
+```
+
+**Export a chapter to JSON**
+
+```python
+import json, dataclasses
+rows = [dict(ref=v.ref, translit=v.transliteration, kjv=v.text("KJV"),
+             words=[dict(text=w.text, reading=w.reading, gloss=w.gloss, strong=w.strong) for w in v.words])
+        for v in aleftav.chapter("Ps", 23)]
+json.dump(rows, open("psalm23.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+```

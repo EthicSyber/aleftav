@@ -1,0 +1,44 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: JavaScript syntax
+        run: |
+          node --check src/aleftav/web/app.js
+          node --check src/aleftav/web/spell.js
+
+      - name: Python compiles
+        run: python -m compileall -q src scripts tests
+
+      - name: Build the package
+        run: |
+          pip install build twine
+          python -m build --outdir dist .
+          twine check dist/*
+
+      # The data packages come from PyPI. Until they are published, the tests are skipped.
+      - name: Tests
+        run: |
+          if pip install aleftav-bible aleftav-parsha aleftav-extra pytest; then
+            PYTHONPATH=src python -m pytest -q tests
+          else
+            echo "Data packages not on PyPI yet; skipping tests."
+          fi
