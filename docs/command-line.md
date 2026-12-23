@@ -109,6 +109,7 @@ Your browser opens the site. In the top bar:
 - **Bible / Parsha / Extra Reading** switch sections.
 - **Parallel / Interlinear** switch between columns and word cards.
 - **Transliteration** shows or hides how the Hebrew and Greek sound, under every verse. The `T` key does the same.
+- **Hebrew / Greek** (the first chip before the translations) shows or hides the original-language column. With it off you can read in English only, or in English with the transliteration in its own column. The `O` key does the same.
 - **BSB / KJV / YLT** choose which translations to show.
 - Tap any Hebrew, Aramaic or Greek word to study it. Tap a verse number for notes and highlights.
 

@@ -158,6 +158,8 @@ See `NOTICE.md`.
 - State lives in `S`. User settings, notes and highlights are in `localStorage` under the `ss.` prefix:
   `ss.opts`, `ss.note.<ref>`, `ss.hl.<ref>`. Don't rename these keys, or users lose their notes.
 - Theme colours are CSS variables at the top of `styles.css`, with light and dark sets.
+- The original-language column is shown when `S.opts.orig` is on (the chip before the translations, or `O`).
+  With it off and transliteration on, the transliteration gets its own column.
 - The transliteration line is shown when `S.opts.translit` is on. The top-bar **Transliteration** button
   or the `T` key toggles it. Greek in the extra-reading section is transliterated in the browser by
   `greekTranslit()`.

@@ -100,9 +100,11 @@ select.ctl { padding-right: 28px; appearance: none;
 }
 .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
 
-.spacer { flex: 1 1 20px; }
+.spacer { flex: 1 1 0; }
+/* Search and settings stay together: they wrap to a new row as a pair */
+.tools { display: flex; align-items: center; gap: 10px; flex: 1 1 150px; min-width: 150px; max-width: 400px; }
 .search {
-  display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; min-width: 260px; flex: 0 1 340px;
+  display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; min-width: 0; flex: 1 1 auto;
   border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--quiet);
 }
 .search input { border: 0; outline: none; background: transparent; width: 100%; color: var(--ink); }
@@ -302,7 +304,7 @@ textarea.notebox { width: 100%; min-height: 160px; padding: 12px; border: 1px so
     position: fixed; left: 0; right: 0; bottom: 0; width: auto; height: 62vh; border-left: 0; border-top: 1px solid var(--line);
     border-radius: 18px 18px 0 0; box-shadow: var(--shadow); z-index: 30;
   }
-  .search { flex: 1 1 100%; min-width: 0; }
+  .tools { flex: 1 1 100%; max-width: none; }
   /* parallel view stacks: original first, then each translation, labelled */
   .par { grid-template-columns: 26px minmax(0, 1fr) !important; }
   .par .colhead { display: none; }
@@ -327,7 +329,6 @@ textarea.notebox { width: 100%; min-height: 160px; padding: 12px; border: 1px so
 #chap { min-width: 72px; }
 @media (max-width: 1560px) {
   .brand small { display: none; }
-  .search { min-width: 150px; flex: 1 1 170px; }
   .topbar { gap: 8px 10px; }
 }
 .trnote { margin: -10px 0 20px; padding: 10px 14px; border-radius: 8px; background: var(--variant-soft); font-size: 13px; color: var(--ink); }
@@ -410,3 +411,6 @@ body[data-mode="extra"] .seg[aria-label="View"] { display: none; }
 /* Transliteration line under the Hebrew / Greek in parallel view */
 .tlline { direction: ltr; text-align: left; margin-top: 8px; font: italic calc(var(--read-size) * .78)/1.55 var(--font-read); color: var(--ink-2); letter-spacing: .01em; }
 .tltoggle span { font: 600 12px var(--font-read); margin-right: 3px; }
+/* Original-language column turned off */
+.no-orig .card .o { display: none; }
+.par .cell.tlcell .tlline { margin-top: 0; font-size: calc(var(--read-size) * .92); }

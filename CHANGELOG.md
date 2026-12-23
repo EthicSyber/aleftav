@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- **Hebrew / Greek column on and off:** a chip before the translations (or the `O` key). With it off, read
+  in English only, or in English with the transliteration in its own column. The choice is remembered.
+- The top bar keeps search and settings together and fits on one row at 1440px and wider.
+
 ## 0.1.1
 
 - **Names of God are capitalized in the transliteration**: the Name (יהוה) as **YHWH** and Yah as **YAH**,

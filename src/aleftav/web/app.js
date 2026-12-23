@@ -27,7 +27,7 @@ const S = {
   sel: null,                       // { v, i }
   noteVerse: null,                 // verse number for the Notes tab
   tab: "word",
-  opts: Object.assign({ points: true, cant: false, translit: true, size: 19 }, store.get("opts", {})),
+  opts: Object.assign({ points: true, cant: false, translit: true, orig: true, size: 19 }, store.get("opts", {})),
   lastSearch: "",
 };
 
@@ -218,9 +218,9 @@ function buildTopbar() {
     else go(store.get("xlast", "X-1En.1"));
   }));
 
-  $("#trChips").innerHTML = S.index.translations.map(t =>
-    `<button type="button" class="chip" data-tr="${t.id}" title="${esc(t.name)} · ${esc(t.license)}">${esc(t.id)}</button>`).join("");
+  $("#trChips").innerHTML = bibleChips();
   $("#trChips").addEventListener("click", e => {
+    if (e.target.closest("[data-orig]")) { setOrig(!S.opts.orig); return; }
     const b = e.target.closest("[data-tr]"); if (!b) return;
     const id = b.dataset.tr;
     if (S.mode === "extra") {
@@ -259,6 +259,7 @@ function buildTopbar() {
   $("#searchForm").addEventListener("submit", e => { e.preventDefault(); runSearch($("#q").value); });
   document.addEventListener("keydown", e => {
     if (e.key.toLowerCase() === "t" && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test(document.activeElement.tagName)) { setTranslit(!S.opts.translit); return; }
+    if (e.key.toLowerCase() === "o" && !e.metaKey && !e.ctrlKey && !e.altKey && S.mode !== "extra" && !/input|textarea|select/i.test(document.activeElement.tagName)) { setOrig(!S.opts.orig); return; }
     if (e.key === "/" && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); $("#q").focus(); }
     if (e.key === "Escape") $("#settings").classList.remove("open");
   });
@@ -267,6 +268,24 @@ function buildTopbar() {
   $("#closePanel").addEventListener("click", () => { $("#panel").hidden = true; });
 }
 let pickerMode = "bible";
+/* The translation chips, led by a chip for the original-language column (Hebrew / Greek), which can be
+   turned off to read in English only. */
+function bibleChips() {
+  return `<button type="button" class="chip origchip" data-orig title="Show or hide the Hebrew / Greek column (O)">Hebrew</button>` +
+    S.index.translations.map(t =>
+      `<button type="button" class="chip" data-tr="${t.id}" title="${esc(t.name)} · ${esc(t.license)}">${esc(t.id)}</button>`).join("");
+}
+function syncOrigChip() {
+  const c = $("#trChips [data-orig]"); if (!c) return;
+  const ch = S.index.chapters.find(x => x.id === S.cur);
+  const heb = !ch || ch.lang === "hbo";
+  const aram = S.chapters.get(S.cur) && heb && S.chapters.get(S.cur).verses.some(v => v.words.some(w => w.lang === "Aramaic"));
+  c.textContent = heb ? (aram ? "Hebrew & Aramaic" : "Hebrew") : "Greek";
+  c.setAttribute("aria-pressed", String(S.opts.orig));
+}
+function setOrig(on) {
+  S.opts.orig = on; store.set("opts", S.opts); syncOrigChip(); renderReader();
+}
 function syncTopbar() {
   $$("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode)));
   document.body.dataset.mode = S.mode;
@@ -278,8 +297,7 @@ function syncTopbar() {
       : [["OT", "Old Testament"], ["NT", "New Testament"]].map(([t, label]) =>
           `<optgroup label="${label}">${S.index.books.filter(b => b.testament === t).map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}</optgroup>`).join("");
     $("#chap").dataset.book = "";
-    $("#trChips").innerHTML = extra ? "" : S.index.translations.map(t =>
-      `<button type="button" class="chip" data-tr="${t.id}" title="${esc(t.name)} · ${esc(t.license)}">${esc(t.id)}</button>`).join("");
+    $("#trChips").innerHTML = extra ? "" : bibleChips();
   }
   const cur = extra ? S.xcur : S.cur;
   if (cur) {
@@ -296,7 +314,7 @@ function syncTopbar() {
     if (extra) { const on = xOn(b); $$("#trChips [data-tr]").forEach(x => x.setAttribute("aria-pressed", String(on.includes(x.dataset.tr)))); }
   }
   $$("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === S.view)));
-  if (!extra) $$("#trChips [data-tr]").forEach(b => b.setAttribute("aria-pressed", String(S.trs.includes(b.dataset.tr))));
+  if (!extra) { $$("#trChips [data-tr]").forEach(b => b.setAttribute("aria-pressed", String(S.trs.includes(b.dataset.tr)))); syncOrigChip(); }
   const theme = document.documentElement.dataset.theme || "light";
   $$("#settings [data-theme]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.theme === theme)));
 }
@@ -332,15 +350,22 @@ function renderReader() {
     ${trs.filter(t => (ch.trNotes || {})[t.id]).map(t => `<p class="trnote"><strong>${esc(t.id)}:</strong> ${esc(ch.trNotes[t.id])}</p>`).join("")}`;
 
   if (S.view === "parallel") {
-    const cols = `40px minmax(0, ${heb ? 1.25 : 1.1}fr) ${trs.map(() => "minmax(0, 1fr)").join(" ")}`;
+    // the original column: the Hebrew/Greek (with the transliteration under it), the transliteration
+    // alone when the original is turned off, or nothing when both are off
+    const origCol = S.opts.orig ? "orig" : S.opts.translit ? "tl" : "";
+    if (!origCol && !trs.length) {
+      html += `<p class="empty">Turn on the ${heb ? "Hebrew" : "Greek"}, the transliteration or a translation above to read.</p>`;
+    }
+    const cols = `40px ${origCol === "orig" ? `minmax(0, ${heb ? 1.25 : 1.1}fr) ` : origCol === "tl" ? "minmax(0, 1fr) " : ""}${trs.map(() => "minmax(0, 1fr)").join(" ")}`;
     html += `<div class="par" style="grid-template-columns:${cols}">
-      <div class="colhead"></div><div class="colhead">${origName}</div>
+      <div class="colhead"></div>${origCol === "orig" ? `<div class="colhead">${origName}</div>` : origCol === "tl" ? `<div class="colhead">Transliteration</div>` : ""}
       ${trs.map(t => `<div class="colhead" title="${esc(t.name)}">${esc(t.name.replace(/\s*\(.*\)/, ""))}</div>`).join("")}`;
     for (const v of ch.verses) {
       const key = `${S.cur}.${v.v}`;
       html += `<div class="row ${store.get("hl." + key) ? "hl-yellow" : ""} ${outside(v.v)}" id="v${v.v}">
         <button class="vnum ${store.get("note." + key) ? "has-note" : ""}" data-verse="${v.v}" aria-label="${v.v ? `Verse ${v.v}` : "Title"}: notes and highlight" ${hebTitle(v)}>${v.v || "title"}</button>
-        <div class="cell orig ${ch.lang}" lang="${ch.lang}">${joinWords(v.words.map(w => [w, wordBtn(w, v.v, heb)]))}${S.opts.translit ? verseTranslit(v) : ""}</div>
+        ${origCol === "orig" ? `<div class="cell orig ${ch.lang}" lang="${ch.lang}">${joinWords(v.words.map(w => [w, wordBtn(w, v.v, heb)]))}${S.opts.translit ? verseTranslit(v) : ""}</div>`
+          : origCol === "tl" ? `<div class="cell tlcell" data-label="Transliteration">${verseTranslit(v)}</div>` : ""}
         ${trs.map(t => `<div class="cell" data-label="${esc(t.id)}" lang="${t.lang}">${v.tr[t.id] ? `<span class="t">${esc(v.tr[t.id])}</span>` : missingText(v)}</div>`).join("")}
       </div>`;
     }
@@ -350,7 +375,7 @@ function renderReader() {
       const key = `${S.cur}.${v.v}`;
       html += `<section class="ilv ${store.get("hl." + key) ? "hl-yellow" : ""} ${outside(v.v)}" id="v${v.v}" aria-label="Verse ${v.v}">
         <div class="ilv-head"><button class="vnum ${store.get("note." + key) ? "has-note" : ""}" style="padding:0;border:0" data-verse="${v.v}" aria-label="${v.v ? `Verse ${v.v}` : "Title"}: notes and highlight" ${hebTitle(v)}>${v.v ? `VERSE ${v.v}` : "TITLE"}${v.heb ? ` <span class="hebnum">· Hebrew ${esc(v.heb.replace(".", ":"))}</span>` : ""}</button></div>
-        <div class="ilv-words ${ch.lang}">${v.words.map(w => wordCard(w, v.v, heb)).join("")}</div>
+        <div class="ilv-words ${ch.lang} ${S.opts.orig ? "" : "no-orig"}">${v.words.map(w => wordCard(w, v.v, heb)).join("")}</div>
         ${trs.map(t => `<div class="tr-line"><span class="lab">${esc(t.id)}</span><span lang="${t.lang}">${v.tr[t.id] ? `<span class="t">${esc(v.tr[t.id])}</span>` : missingText(v)}</span></div>`).join("")}
       </section>`;
     }

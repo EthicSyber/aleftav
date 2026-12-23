@@ -113,6 +113,7 @@ To use it on your phone or tablet at home, run `aleftav serve --host 0.0.0.0` an
 | **Book / chapter** | Pick a passage, or type a reference in the search box (`Ps 23`, `1 Cor 13`) |
 | **Parallel · Interlinear** | Columns side by side, or a card for each word |
 | **Transliteration** | Show or hide how the original sounds, under each verse (key: `T`) |
+| **Hebrew / Greek** | Show or hide the original-language column, to read in English, or English with the transliteration (key: `O`) |
 | **BSB · KJV · YLT** | Choose the translations to show |
 | **⚙︎ Settings** | Theme, Hebrew vowel points, cantillation marks, text size |
 
