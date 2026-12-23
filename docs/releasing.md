@@ -149,6 +149,15 @@ data never needs to be in git.
 After that it updates by itself whenever a push to `main` changes the website. After uploading new data
 packages, run it again by hand to pick up the new data.
 
+**The documentation website** is built by the same workflow from the files in `docs/` (with
+`mkdocs.yml` and the Sanctuary styling in `docs/stylesheets/sanctuary.css`) and published at
+**https://ethicsyber.github.io/aleftav/docs/**. To preview it on your computer:
+
+```bash
+python3 -m pip install -r docs/requirements.txt
+mkdocs serve          # http://127.0.0.1:8000/aleftav/docs/
+```
+
 **Your own domain** (later): in Settings → Pages, enter it under **Custom domain**, and add the DNS
 record GitHub shows you at your domain registrar.
 

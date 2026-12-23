@@ -182,6 +182,18 @@ See `NOTICE.md`.
 
 ## Docs
 
+- **The documentation website** (https://ethicsyber.github.io/aleftav/docs/) is built with MkDocs Material
+  from `docs/`:
+  - Configuration is in `mkdocs.yml`. The Sanctuary theme is in `docs/stylesheets/sanctuary.css`
+    (Day/Parchment/Night map to Material's `default`/`parchment`/`slate` schemes).
+  - `mkdocs_overrides/partials/source.html` replaces Material's repository widget with plain GitHub and
+    PyPI links, because the widget fetches counts from api.github.com and the docs must make no outside
+    requests.
+  - MkDocs is pinned below 2.0, which drops the plugin and theme system (`docs/requirements.txt`).
+  - `pages.yml` runs `mkdocs build --strict` into `_site/docs/`. Broken links fail the build.
+  - The same Markdown files are what GitHub shows, so links between docs must be relative `.md` links.
+  - `docs/sources.md` includes `NOTICE.md`, so credits live in one place.
+
 - `README.md` is the front page.
 - `docs/python-reference.md` and `docs/command-line.md` must match the code. When you change an API or a
   command, update them and re-run their examples.

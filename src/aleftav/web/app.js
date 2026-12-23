@@ -1291,6 +1291,10 @@ async function main() {
     Object.assign(S, { index, morph, xIndex });
     // sections whose data package isn't installed are hidden
     if (!xIndex) $$('[data-mode="extra"]').forEach(b => { b.hidden = true; });
+    // the documentation website sits beside the Bible site on GitHub Pages; when running locally
+    // (aleftav serve) it isn't there, so the Docs link goes to the online docs instead
+    fetch("docs/index.html", { method: "HEAD" }).then(r => { if (!r.ok) throw 0; })
+      .catch(() => { const d = $("#docsLink"); if (d) { d.href = "https://ethicsyber.github.io/aleftav/docs/"; d.target = "_blank"; d.rel = "noopener"; } });
     fetch("data/parsha.json", { method: "HEAD" }).then(r => { if (!r.ok) throw 0; })
       .catch(() => $$('[data-mode="parsha"]').forEach(b => { b.hidden = true; }));
   } catch (err) {

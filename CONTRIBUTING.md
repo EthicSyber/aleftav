@@ -42,6 +42,8 @@ For website changes, also check in a browser:
 
 Add a screenshot to the pull request.
 
+To preview the documentation website: `pip install -r docs/requirements.txt && mkdocs serve`.
+
 If you change the Python API or a command, update [docs/python-reference.md](docs/python-reference.md) or
 [docs/command-line.md](docs/command-line.md), and re-run the examples you touched.
 

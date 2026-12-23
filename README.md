@@ -16,6 +16,8 @@
 </p>
 
 <p align="center">
+  <a href="https://ethicsyber.github.io/aleftav/"><b>Read the Bible</b></a> ·
+  <a href="https://ethicsyber.github.io/aleftav/docs/"><b>Documentation</b></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#the-website">Website</a> ·
   <a href="docs/command-line.md">Command line</a> ·
@@ -100,6 +102,7 @@ aleftav serve
 Your browser opens at **http://localhost:8000**. Press `Ctrl+C` in the terminal to stop.
 
 Or read it online, with nothing to install: **https://ethicsyber.github.io/aleftav/**
+The documentation has its own website too: **https://ethicsyber.github.io/aleftav/docs/**
 
 To use it on your phone or tablet at home, run `aleftav serve --host 0.0.0.0` and open
 `http://<your computer's IP>:8000` on the other device.
@@ -117,7 +120,7 @@ To use it on your phone or tablet at home, run `aleftav serve --host 0.0.0.0` an
 | **Hebrew / Greek** | Show or hide the original-language column, to read in English, or English with the transliteration (key: `O`) |
 | **BSB · KJV · YLT** | Choose the translations to show |
 | **⚙︎ Settings** | Theme (Day, Parchment, Night), Hebrew vowel points, cantillation marks, text size |
-| **GitHub · PyPI** | In the top-right corner: the project's source code and its Python package |
+| **Docs · GitHub · PyPI** | In the top-right corner: the documentation website, the source code and the Python package |
 
 - **Tap a Hebrew, Aramaic or Greek word** to open the study panel.
 - **Tap a verse number** for notes and highlights.

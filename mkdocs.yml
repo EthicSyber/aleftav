@@ -1,0 +1,94 @@
+# The Aleftav documentation website: https://ethicsyber.github.io/aleftav/docs/
+# Built from the files in docs/ (the same files GitHub shows), in the Sanctuary theme.
+#   pip install -r docs/requirements.txt
+#   mkdocs serve            # preview at http://127.0.0.1:8000/aleftav/docs/
+#   mkdocs build --strict   # what the pages workflow runs
+
+site_name: Aleftav Docs
+site_description: Read and study the Bible in Hebrew, Aramaic and Greek. Documentation for the website, the command line and the Python library.
+site_url: https://ethicsyber.github.io/aleftav/docs/
+repo_url: https://github.com/EthicSyber/aleftav
+repo_name: EthicSyber/aleftav
+edit_uri: edit/main/docs/
+copyright: >-
+  Aleftav · code MIT · data from STEPBible.org (CC BY 4.0), Hebcal.com (CC BY 4.0) and public-domain texts ·
+  <a href="https://ethicsyber.github.io/aleftav/">Read the Bible</a>
+
+docs_dir: docs
+site_dir: site
+exclude_docs: |
+  requirements.txt
+
+nav:
+  - Home: index.md
+  - Command line: command-line.md
+  - Python reference: python-reference.md
+  - The names of God: names-of-god.md
+  - Releasing: releasing.md
+  - Sources & licenses: sources.md
+  - Read the Bible: https://ethicsyber.github.io/aleftav/
+
+theme:
+  name: material
+  custom_dir: mkdocs_overrides   # plain GitHub and PyPI links in the header (no outside requests)
+  language: en
+  logo: assets/menorah.svg
+  favicon: assets/favicon.svg
+  font: false                  # no fonts from outside: the site's own fonts are used (stylesheets/sanctuary.css)
+  icon:
+    repo: material/source-branch
+  palette:
+    # Day (follows the device's light setting on a first visit)
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/white-balance-sunny
+        name: "Theme: Day (click for Parchment)"
+    # Parchment
+    - scheme: parchment
+      toggle:
+        icon: material/book-open-page-variant-outline
+        name: "Theme: Parchment (click for Night)"
+    # Night (follows the device's dark setting on a first visit)
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-night
+        name: "Theme: Night (click for Day)"
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.instant
+    - toc.follow
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.action.edit
+
+extra:
+  homepage: https://ethicsyber.github.io/aleftav/      # the menorah in the header goes back to the Bible
+  generator: false
+
+extra_css:
+  - stylesheets/sanctuary.css
+
+plugins:
+  - search
+
+markdown_extensions:
+  - tables
+  - admonition
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+
+validation:
+  links:
+    anchors: warn

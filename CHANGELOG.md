@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.5
+
+- **Documentation website** at https://ethicsyber.github.io/aleftav/docs/, in the Sanctuary theme (Day,
+  Parchment, Night). It has search, a side menu and copy buttons on code. It covers getting started, the
+  command line, the Python reference, the names of God, releasing, and sources & licenses. It is built
+  from the same files GitHub shows, and makes no requests to other sites.
+- A **Docs** link in the website's top-right corner, beside GitHub and PyPI.
+- New page: *The names of God*, explaining how the Name and the other names of God are written and read.
+
 ## 0.1.4
 
 - **Sanctuary theme**, made in reverence for the Word of God: the gold of the menorah and tekhelet, the
