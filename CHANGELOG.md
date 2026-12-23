@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.1.6
+
+Needs the `aleftav-parsha` 2026.12.1 data.
+
+- **Triennial parsha cycle.** The cycle reads one third of each portion a year and the whole Torah over
+  three years. Aleftav follows the Rabbinical Assembly's system, as published by Hebcal, for Diaspora and
+  Israel, 2025–2036.
+  - The website has an Annual / Triennial switch, and the triennial year (1, 2 or 3) is shown with the
+    readings.
+  - `aleftav parsha --triennial`, and `parsha.triennial()` / `parsha.triennial_schedule()` in Python.
+- **Special Sabbaths** in both cycles: the haftarah and maftir of Rosh Chodesh, Machar Chodesh, Shekalim,
+  Zachor, Parah, HaChodesh, HaGadol, Chanukah and others now replace the usual ones.
+  - In Python, `Week.special` holds them.
+- **Connections to the Bible from the extra-biblical books:** 102 links where these books quote, retell
+  or recall the Bible, or where the Bible quotes or refers to them.
+  - Examples: Jude 14–15 quotes 1 Enoch 1:9; John 10:22 mentions the Feast of Dedication of
+    1 Maccabees 4; 4 Maccabees 18 quotes Isaiah, the Psalms, Proverbs, Ezekiel and Deuteronomy;
+    Jubilees and Jasher retell Genesis to Joshua.
+  - On the website they appear on extra-reading pages only. Bible pages are unchanged and don't link to
+    these books.
+  - Every link is checked against the texts when it is built (`scripts/build_xrefs.py`).
+  - `aleftav extra links`, and `extra.bible_links()` in Python.
+
 ## 0.1.5
 
 - **Documentation website** at https://ethicsyber.github.io/aleftav/docs/, in the Sanctuary theme (Day,

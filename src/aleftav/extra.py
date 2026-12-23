@@ -174,3 +174,67 @@ def top_words(book_name: str, lang: str = "en", n: int = 50) -> list[IndexEntry]
 
 def attribution() -> list[dict]:
     return [dict(a) for a in _index().get("attribution", [])]
+
+
+# --------------------------------------------------------------------------- connections to the Bible
+@dataclass
+class BibleLink:
+    """A connection from an extra-reading passage to the Bible. One way only: the Bible never links back."""
+    passage: str               # the extra-reading passage, e.g. "1 Maccabees 4:36-59" or "Jubilees 18"
+    kind: str                  # quoted | quotes | retells | names | parallel | background
+    phrase: str                # how it reads: "quoted in", "quotes", "retells", "recalls", "parallels", "background to"
+    bible: list[str]           # Bible references, usable with aleftav.passage(): ["Jude 1:14-15"]
+    note: str
+    span: tuple                # (book id, chapter1, verse1 | None, chapter2, verse2 | None)
+
+
+@lru_cache(maxsize=1)
+def _xrefs() -> dict:
+    import json
+    from pathlib import Path
+    p = Path(__file__).resolve().parent / "web" / "xrefs.json"
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _span_label(x) -> str:
+    b, c1, v1, c2, v2 = x
+    name = book(b).name
+    if v1 is None:
+        return f"{name} {c1}" if c1 == c2 else f"{name} {c1}-{c2}"
+    if c1 == c2:
+        return f"{name} {c1}:{v1}" if v1 == v2 else f"{name} {c1}:{v1}-{v2}"
+    return f"{name} {c1}:{v1}-{c2}:{v2}"
+
+
+def _bible_ref(r) -> str:
+    b, c1, v1, c2, v2 = r
+    if v1 is None:
+        return f"{b} {c1}" if c1 == c2 else f"{b} {c1}-{c2}"
+    if c1 == c2:
+        return f"{b} {c1}:{v1}" if v1 == v2 else f"{b} {c1}:{v1}-{v2}"
+    return f"{b} {c1}:{v1}-{c2}:{v2}"
+
+
+def bible_links(book_name: str | None = None, chapter: int | None = None, verse: int | None = None) -> list[BibleLink]:
+    """Connections from the extra reading to the Bible: passages these books quote, retell or recall, and
+    Bible passages that quote or refer to them. Filter by book, chapter and verse."""
+    data = _xrefs()
+    want = _book(book_name).id if book_name else None
+    out = []
+    for l in data["links"]:
+        b, c1, v1, c2, v2 = l["x"]
+        if want and b != want:
+            continue
+        if chapter is not None and not (c1 <= int(chapter) <= c2):
+            continue
+        if verse is not None and chapter is not None and v1 is not None:
+            lo = v1 if int(chapter) == c1 else 1
+            hi = v2 if int(chapter) == c2 else 10 ** 6
+            if not (lo <= int(verse) <= hi):
+                continue
+        out.append(BibleLink(_span_label(l["x"]), l["k"], data["kinds"].get(l["k"], l["k"]),
+                             [_bible_ref(r) for r in l["b"]], l["n"], tuple(l["x"])))
+    order = {b.id: n for n, b in enumerate(books())}
+    out.sort(key=lambda x: (order.get(x.span[0], 99), x.span[1], x.span[2] or 0))
+    return out

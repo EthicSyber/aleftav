@@ -62,8 +62,8 @@ God, who says: *"I am Alpha and Omega, the beginning and the end, the first and 
 | **Concordance** | Every place a word occurs, grouped by how it is translated, so you can see its meaning shift with context |
 | **Three translations** | BSB, KJV and YLT in parallel columns, or under each word in interlinear view |
 | **Search** | English words or phrases, Hebrew or Greek (accents optional), transliterations (`ruach`, `logos`), Strong's numbers (`G3056`), or references (`Jn 3:16`) |
-| **Parsha** | This week's Torah portion (annual cycle, Diaspora or Israel), the seven aliyot, maftir and haftarah, 2025–2036 |
-| **Extra-biblical reading** | 1 Enoch, Jubilees, Jasher and 1–4 Maccabees (with the Greek), clearly kept apart from Scripture, each with a full **word index** |
+| **Parsha** | This week's Torah portion in the annual or the triennial cycle, Diaspora or Israel, with the seven aliyot, maftir and haftarah (including special Sabbaths such as Rosh Chodesh), 2025–2036 |
+| **Extra-biblical reading** | 1 Enoch, Jubilees, Jasher and 1–4 Maccabees (with the Greek), clearly kept apart from Scripture, each with a full **word index** and its **connections to the Bible** (where it quotes, retells or is quoted by Scripture) |
 | **Sanctuary theme** | Gold and tekhelet blue on parchment or night blue, with a small menorah over each chapter; extra-biblical books are shown plainer, set apart from Scripture |
 | **Notes & highlights** | Saved in your browser and exportable |
 | **Your choice of interface** | Website, command line or Python, with light and dark themes on desktop and phone |
@@ -295,9 +295,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [CLAUDE.md](CLAUDE.md) for convention
 - [x] Python package and command line
 - [x] Website online with GitHub Pages
 - [ ] The website at its own domain
-- [ ] Bible cross-references for the extra-biblical books (e.g. Jude 14–15 ↔ 1 Enoch 1:9)
+- [x] Connections from the extra-biblical books to the Bible (e.g. 1 Enoch 1:9 → Jude 14–15)
+- [x] Triennial parsha cycle
 - [ ] People and places index
-- [ ] Triennial parsha cycle
 
 ---
 

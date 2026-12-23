@@ -26,7 +26,10 @@ messages, with no jokes about Scripture. Describe other traditions neutrally.
   - Bible search leaves them out unless the user opts in.
   - Don't add any other book without the maintainer's explicit approval.
   - Don't present these books as Scripture, and don't merge them into Bible results.
-- **Parsha:** annual cycle only for now. A triennial cycle may come later.
+- **Parsha:** the annual cycle and the triennial cycle (the Rabbinical Assembly's system, via Hebcal).
+- **Connections between the extra reading and the Bible go one way only.** They are shown on extra-reading
+  pages, pointing to Bible passages. Bible pages, Bible search and `aleftav.bible` never link to the
+  extra-biblical books (the maintainer's decision).
 - The website is published with GitHub Pages (`.github/workflows/pages.yml`, which takes the data from the
   PyPI data packages). A custom domain may come later. Don't add analytics, tracking, accounts or external
   requests: the app must work fully offline and as a plain static site under a sub-path (`/aleftav/`), so
@@ -70,6 +73,7 @@ python3 scripts/build_data.py                # Bible  -> data/
 node scripts/gen_parsha.mjs sources/hebcal/parsha_raw.json
 python3 scripts/build_extra.py               # parsha + extra reading -> data/
 python3 scripts/build_xindex.py              # extra-reading word index -> data/extra/idx/
+PYTHONPATH=src python3 scripts/build_xrefs.py # connections to the Bible -> src/aleftav/web/xrefs.json (checked)
 
 # release (full steps: docs/releasing.md)
 python3 scripts/stage_data.py                # data packages: copy data/ in, build, twine upload from the maintainer's Mac
@@ -100,7 +104,14 @@ fill the defaults back in, so if you add a field, add its default in both places
 - `lemmas.json` (id → `[lemma, translit, gloss, strong, count, firstRef, ...]`) and `forms.json` (folded
   form or transliteration → `[ids]`): the search indexes.
 - `morph.json`: grammar code → description.
-- `parsha.json`: `{portions: {name: {...}}, schedule: {diaspora: [[date, name]], israel: [...]}, attribution}`.
+- `parsha.json`: `{portions: {name: {...}}, schedule: {diaspora: [[date, name]], israel: [...]}, triennial, special, attribution}`.
+  - `triennial[where]` is a list of `{d: date, p: portion, y: 1-3, a: [{n, r, why?}], m?, mwhy?, h?, hwhy?}`.
+  - `special[where][date]` is `{why?, h?, mwhy?, m?}`, the readings that replace the usual haftarah and
+    maftir on special Sabbaths.
+  - Ranges are always `[book, c1, v1, c2, v2]`, in English numbering.
+- `src/aleftav/web/xrefs.json` (part of the code package, not a data package): `{kinds, links: [{x: span, k:
+  kind, b: [Bible ranges], n: note}]}`. It is built and checked by `scripts/build_xrefs.py`; edit the list
+  there, never the JSON.
 - `extra/index.json`, `extra/<Book>.<ch>.json` (`{verses: [{v, tr: {src: text}, grc?}]}`), `extra/text.json`.
 - `extra/idx/<Book>.json`: `{en: {key: [display, "c:v c:v ..."]}, grc: {key: [display, refs, [lemma ids]]}}`.
 

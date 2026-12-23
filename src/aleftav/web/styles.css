@@ -503,3 +503,15 @@ body[data-mode="parsha"] .nav-reading { display: none; }
   .brand-mark { width: 22px; margin-right: 6px; }
   .nav-main .seg button { padding: 0 10px; }
 }
+
+/* ---------- Connections from the extra reading to the Bible (plain, like the rest of the extra pages) ---------- */
+.xlinks { margin: -8px 0 22px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 14px; }
+.xlinks h2 { margin: 0 0 8px; font: 600 11px var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--quiet); display: flex; gap: 8px; align-items: baseline; }
+.xlinks ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.xlinks li { line-height: 1.5; }
+.xlinks .xn { color: var(--ink-2); font-size: 13px; margin-top: 2px; }
+.xk { font: italic 13px var(--font-read); color: var(--ink-2); margin-right: 2px; }
+.xs { font: 600 12.5px var(--font-ui); color: var(--ink); }
+.xb { font: 500 12.5px var(--font-ui); color: var(--accent-ink); background: var(--accent-soft); border: 1px solid transparent; border-radius: 12px; padding: 2px 9px; margin: 2px 2px 2px 0; cursor: pointer; }
+.xb:hover { border-color: var(--accent); }
+.xchips { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }

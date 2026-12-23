@@ -161,6 +161,23 @@ mkdocs serve          # http://127.0.0.1:8000/aleftav/docs/
 **Your own domain** (later): in Settings → Pages, enter it under **Custom domain**, and add the DNS
 record GitHub shows you at your domain registrar.
 
+## Releasing new parsha data
+
+Example: version 2026.12.1, which added the triennial cycle and special Sabbaths.
+
+```bash
+cd scripts && npm install && cd ..                       # once: Hebcal (core, leyning, triennial)
+node scripts/gen_parsha.mjs sources/hebcal/parsha_raw.json
+python3 scripts/build_extra.py --parsha-only             # -> data/parsha.json
+python3 scripts/stage_data.py
+python3 -m build --outdir dist packages/aleftav-parsha
+python3 -m twine upload dist/aleftav_parsha-2026.12.1*
+```
+
+Upload the data **before** tagging a program release that requires it (`aleftav-parsha>=2026.12.1` in
+`pyproject.toml`). Otherwise `pip install aleftav` can't find it. Then run the pages workflow again, so the
+website picks up the new data.
+
 ## If something goes wrong
 
 | Message | Cause |

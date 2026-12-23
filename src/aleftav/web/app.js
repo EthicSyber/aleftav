@@ -17,6 +17,7 @@ const S = {
   mode: "bible",                   // "bible" | "parsha" | "extra"
   parsha: null, portion: null,     // parsha data; the portion being read (banner + dimming)
   sched: store.get("sched", "diaspora"),
+  cycle: store.get("cycle", "annual"),   // "annual" | "triennial"
   xIndex: null, xChapters: new Map(), xcur: null, xtrs: store.get("xtrs", null),
   xText: null, xFold: null,
   xIdx: {}, xWord: null, xKind: "en", xFilter: "",   // extra-reading word index; the word being studied
@@ -526,12 +527,14 @@ $("#readerInner").addEventListener("click", async e => {
   if (pn) { showParsha(pn.dataset.portion); return; }
   const sc = e.target.closest("[data-sched]");
   if (sc) { S.sched = sc.dataset.sched; store.set("sched", S.sched); showParsha(S.parshaView); return; }
+  const cy = e.target.closest("[data-cycle]");
+  if (cy) { S.cycle = cy.dataset.cycle; store.set("cycle", S.cycle); showParsha(S.parshaView); return; }
   const rp = e.target.closest("[data-readportion]");
-  if (rp) { startPortion(rp.dataset.readportion, rp.dataset.part); return; }
+  if (rp) { startPortion(rp.dataset.readportion, rp.dataset.part, rp.dataset.date); return; }
   const xg = e.target.closest("[data-xgo]");
   if (xg) { if (xg.dataset.xgo) go(xg.dataset.xgo); return; }
   const go_ = e.target.closest("[data-go]");
-  if (go_ && go_.dataset.go) { go(go_.dataset.go); return; }
+  if (go_ && go_.dataset.go) { go(go_.dataset.go, go_.dataset.goverse ? +go_.dataset.goverse : null); return; }
   const wEl = e.target.closest("[data-i]");
   if (wEl && S.mode === "bible") { selectWord(+wEl.dataset.v, +wEl.dataset.i); return; }
   const xw = e.target.closest(".xw");
@@ -956,9 +959,28 @@ function fmtRange(r) {
 }
 const inRange = (r, b, c, v) => r[0] === b && (c > r[1] || (c === r[1] && v >= r[2])) && (c < r[3] || (c === r[3] && v <= r[4]));
 const touchesChapter = (r, b, c) => r[0] === b && c >= r[1] && c <= r[3];
-function portionRanges(por) {
+/* Triennial cycle: the week's third of the portion, from Hebcal (Rabbinical Assembly system). */
+function triWeek(P, date) {
+  const list = P.triennial && P.triennial[S.sched];
+  return list ? list.find(w => w.d === date) || null : null;
+}
+function specialOn(P, date) { return (date && P.special && P.special[S.sched] && P.special[S.sched][date]) || null; }
+function triRanges(week, por) {
+  const out = week.a.map(a => ({ key: `a${a.n}`, label: String(a.n), title: `${ORD[a.n]} aliyah${a.why ? ` (${a.why})` : ""}`, r: a.r }));
+  if (week.m) out.push({ key: "m", label: "Maftir", title: `Maftir${week.mwhy ? ` (${week.mwhy})` : ""}`, r: week.m });
+  const haft = week.h || por.haft;
+  haft.forEach((r, i) => out.push({ key: `h${i}`, label: haft.length > 1 ? `Haftarah ${i + 1}` : "Haftarah", title: `Haftarah${week.hwhy ? ` (${week.hwhy})` : ""}`, r }));
+  return out;
+}
+function portionRanges(por, sp) {
+  // sp: a special Sabbath on this date (Rosh Chodesh, Shekalim, ...) replaces the maftir and/or haftarah
   const out = por.aliyot.map(a => ({ key: `a${a.n}`, label: String(a.n), title: `${ORD[a.n]} aliyah`, r: a.r }));
-  if (por.maftir) out.push({ key: "m", label: "Maftir", title: "Maftir", r: por.maftir });
+  if (sp && sp.m) out.push({ key: "m", label: "Maftir", title: `Maftir (${sp.mwhy})`, r: sp.m });
+  else if (por.maftir) out.push({ key: "m", label: "Maftir", title: "Maftir", r: por.maftir });
+  if (sp && sp.h) {
+    sp.h.forEach((r, i) => out.push({ key: `h${i}`, label: sp.h.length > 1 ? `Haftarah ${i + 1}` : "Haftarah", title: `Haftarah (${sp.why})`, r }));
+    return out;
+  }
   por.haft.forEach((r, i) => out.push({ key: `h${i}`, label: por.haft.length > 1 ? `Haftarah ${i + 1}` : "Haftarah", title: "Haftarah (Ashkenazi)", r }));
   if (por.sephardic && por.sephardic !== por.haftara) {
     por.seph.forEach((r, i) => out.push({ key: `s${i}`, label: "Sephardi", title: "Haftarah (Sephardi)", r }));
@@ -982,46 +1004,57 @@ async function showParsha(name) {
   while (end < sched.length && !sched[end][1].startsWith("Bereshit")) end++;
   const cycle = sched.slice(start, end);
   const when = cycle.find(([, n]) => n === pname);
-  const ranges = portionRanges(por);
-  const torah = [por.aliyot[0].r[0], por.aliyot[0].r[1], por.aliyot[0].r[2], por.aliyot.at(-1).r[3], por.aliyot.at(-1).r[4]];
+  const hasTri = !!(P.triennial && P.triennial[S.sched]);
+  const tri = hasTri && S.cycle === "triennial";
+  const week = tri && when ? triWeek(P, when[0]) : null;
+  const ranges = week ? triRanges(week, por) : portionRanges(por, specialOn(P, when && when[0]));
+  const al = week ? week.a : por.aliyot;
+  const torah = [al[0].r[0], al[0].r[1], al[0].r[2], al.at(-1).r[3], al.at(-1).r[4]];
   const engSummary = fmtRange(torah);
-  const hebNote = por.summary.replace(/-/g, "–") !== engSummary ? `<span class="saved">Hebrew Bible numbering: ${esc(por.summary.replace(/-/g, "–"))}</span>` : "";
+  const hebNote = !week && por.summary.replace(/-/g, "–") !== engSummary ? `<span class="saved">Hebrew Bible numbering: ${esc(por.summary.replace(/-/g, "–"))}</span>` : "";
+  const triNote = week ? `<span class="saved">Triennial year ${week.y} of 3 · the whole portion: ${esc(fmtRange([por.aliyot[0].r[0], por.aliyot[0].r[1], por.aliyot[0].r[2], por.aliyot.at(-1).r[3], por.aliyot.at(-1).r[4]]))}${week.h ? "" : " · haftarah as in the annual cycle"}</span>` : "";
 
   let h = `<div class="chapter-head"><h1>Parsha</h1>
       <div class="seg" role="group" aria-label="Schedule">
         <button type="button" data-sched="diaspora" aria-pressed="${S.sched === "diaspora"}">Diaspora</button>
         <button type="button" data-sched="israel" aria-pressed="${S.sched === "israel"}">Israel</button>
-      </div></div>
-    <p class="chapter-sub">The weekly Torah portion, read on Shabbat in the annual cycle.</p>
+      </div>${hasTri ? `
+      <div class="seg" role="group" aria-label="Cycle">
+        <button type="button" data-cycle="annual" aria-pressed="${!tri}">Annual</button>
+        <button type="button" data-cycle="triennial" aria-pressed="${tri}">Triennial</button>
+      </div>` : ""}</div>
+    <p class="chapter-sub">The weekly Torah portion, read on Shabbat${tri ? ": the triennial cycle, which reads one third of each portion a year and the whole Torah over three years" : " in the annual cycle"}.</p>
     <section class="pcard">
       <div class="pcard-head">
-        <div><div class="plabel">${when && when === sched[nowIdx] ? "This week" : when ? fmtDate(when[0]) : "Torah portion"}${when ? ` · ${esc(fmtDate(when[0]))}` : ""}</div>
+        <div><div class="plabel">${when && when === sched[nowIdx] ? `This week · ${esc(fmtDate(when[0]))}` : when ? esc(fmtDate(when[0])) : "Torah portion"}${(() => { const sp = specialOn(P, when && when[0]); return sp ? ` · ${esc(sp.why || sp.mwhy)}` : ""; })()}</div>
           <h2>Parashat ${esc(por.en)}</h2></div>
         <div class="phe" lang="he" dir="rtl">${esc(por.he)}</div>
       </div>
-      <p class="prange"><strong>${esc(engSummary)}</strong> ${hebNote}</p>
-      <button class="btn" data-readportion="${esc(pname)}">Read the portion</button>
-      <ol class="aliyot">${ranges.map(x => `<li><button class="aliyah" data-readportion="${esc(pname)}" data-part="${x.key}">
+      <p class="prange"><strong>${esc(engSummary)}</strong> ${hebNote}${triNote}</p>
+      ${tri && !week ? `<p class="saved">Pick a week in the list below to see its triennial reading.</p>` : ""}
+      <button class="btn" data-readportion="${esc(pname)}" data-date="${when ? esc(when[0]) : ""}">Read the portion</button>
+      <ol class="aliyot">${ranges.map(x => `<li><button class="aliyah" data-readportion="${esc(pname)}" data-date="${when ? esc(when[0]) : ""}" data-part="${x.key}">
         <span class="al-n">${esc(x.title)}</span><span class="al-r">${esc(fmtRange(x.r))}</span></button></li>`).join("")}</ol>
     </section>
-    <h2 class="ph2">This year's readings <span class="saved">${S.sched === "israel" ? "Israel" : "Diaspora"} schedule</span></h2>
+    <h2 class="ph2">This year's readings <span class="saved">${S.sched === "israel" ? "Israel" : "Diaspora"} schedule${tri && cycle.length ? ` · triennial year ${(triWeek(P, cycle[0][0]) || {}).y || "?"} of 3` : ""}</span></h2>
     <div class="ptable" role="list">${cycle.map(([d, n]) => {
       const q = P.portions[n];
       return `<button role="listitem" class="prow ${n === pname ? "on" : ""} ${d === (sched[nowIdx] || [])[0] ? "now" : ""}" data-portion="${esc(n)}">
         <span class="pd">${esc(fmtDate(d))}</span><span class="pn">${esc(q.en)}</span><span class="ph" lang="he" dir="rtl">${esc(q.he)}</span></button>`;
     }).join("")}</div>
-    <p class="footer-attr">Torah reading schedule and aliyot: <a href="${esc(P.attribution.url)}" target="_blank" rel="noopener">Hebcal.com</a>, ${esc(P.attribution.license)}. Verse numbers follow English Bibles, so a few portions start one verse earlier than in Hebrew Bibles.</p>`;
+    <p class="footer-attr">Torah reading schedule and aliyot: <a href="${esc(P.attribution.url)}" target="_blank" rel="noopener">Hebcal.com</a>, ${esc(P.attribution.license)}${hasTri ? "; triennial readings follow the Rabbinical Assembly's system, as published by Hebcal" : ""}. Verse numbers follow English Bibles, so a few portions start one verse earlier than in Hebrew Bibles.</p>`;
   $("#readerInner").innerHTML = h;
   $("#reader").scrollTop = 0;
   history.replaceState(null, "", S.parshaView ? `#parsha/${encodeURIComponent(pname)}` : "#parsha");
   syncTopbar(); renderPanel();
 }
 
-async function startPortion(name, part) {
+async function startPortion(name, part, date) {
   const P = await loadParsha();
   const por = P.portions[name];
-  const ranges = portionRanges(por);
-  S.portion = { name, en: por.en, he: por.he, ranges };
+  const week = S.cycle === "triennial" && date ? triWeek(P, date) : null;
+  const ranges = week ? triRanges(week, por) : portionRanges(por, specialOn(P, date));
+  S.portion = { name, en: por.en, he: por.he, ranges, year: week ? week.y : null };
   const target = (part && ranges.find(x => x.key === part)) || ranges[0];
   const r = target.r;
   await go(`${r[0]}.${r[1]}`, r[2]);
@@ -1033,7 +1066,7 @@ function portionBanner() {
   const ch = +c;
   const here = S.portion.ranges.filter(x => touchesChapter(x.r, b, ch));
   return `<div class="pbanner">
-    <div class="pb-top"><span><strong>Parashat ${esc(S.portion.en)}</strong> <span lang="he" dir="rtl">${esc(S.portion.he)}</span></span>
+    <div class="pb-top"><span><strong>Parashat ${esc(S.portion.en)}</strong> <span lang="he" dir="rtl">${esc(S.portion.he)}</span>${S.portion.year ? ` <span class="saved">· triennial year ${S.portion.year}</span>` : ""}</span>
       <span class="pb-actions"><button type="button" class="chip" data-backparsha>Portion overview</button>
       <button type="button" class="round" data-endportion aria-label="Stop following this portion" title="Stop following this portion">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
@@ -1071,6 +1104,7 @@ async function goExtra(id, verse) {
   const chap = b.chapters.includes(+cn) ? +cn : b.chapters[0];
   id = `X-${b.id}.${chap}`;
   if (!S.xChapters.has(id)) S.xChapters.set(id, await getJSON(`data/extra/${b.id}.${chap}.json`));
+  if (S.xrefs === undefined) S.xrefs = await getJSON("xrefs.json").catch(() => null);
   if (!S.xcur || S.xcur.slice(2).split(".")[0] !== b.id) { S.xWord = null; S.xFilter = ""; if (!b.greek) S.xKind = "en"; }
   S.mode = "extra"; S.xcur = id; S.sel = null;
   store.set("xlast", id);
@@ -1081,6 +1115,43 @@ async function goExtra(id, verse) {
     if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1700); }
   } else $("#reader").scrollTop = 0;
   renderPanel();
+}
+/* Connections from the extra reading to the Bible (xrefs.json, built by scripts/build_xrefs.py).
+   One way only: shown on extra-reading pages, never on Bible pages. */
+function xLinksFor(bookId, chap) {
+  if (!S.xrefs) return [];
+  return S.xrefs.links.filter(l => l.x[0] === bookId && chap >= l.x[1] && chap <= l.x[3])
+    .sort((a, b) => a.x[1] - b.x[1] || (a.x[2] || 0) - (b.x[2] || 0));
+}
+function bibleRefLabel(r) {
+  const [b, c1, v1, c2, v2] = r, name = bookName(b);
+  if (v1 == null) return c1 === c2 ? `${name} ${c1}` : `${name} ${c1}–${c2}`;
+  if (c1 === c2) return v1 === v2 ? `${name} ${c1}:${v1}` : `${name} ${c1}:${v1}–${v2}`;
+  return `${name} ${c1}:${v1}–${c2}:${v2}`;
+}
+function xSpanLabel(l, chap) {
+  const [, c1, v1, c2, v2] = l.x;
+  if (v1 == null) return c1 === c2 ? "This chapter" : `Chapters ${c1}–${c2}`;
+  if (c1 === c2) return v1 === v2 ? `Verse ${v1}` : `Verses ${v1}–${v2}`;
+  return chap === c1 ? `From verse ${v1}` : `To verse ${v2}`;
+}
+function bibleBtn(r) {
+  return `<button type="button" class="xb" data-go="${r[0]}.${r[1]}" data-goverse="${r[2] || ""}" title="Open ${esc(bibleRefLabel(r))} in the Bible">${esc(bibleRefLabel(r))}</button>`;
+}
+function xLinksBox(bookId, chap) {
+  const links = xLinksFor(bookId, chap);
+  if (!links.length) return "";
+  const K = S.xrefs.kinds;
+  return `<section class="xlinks" aria-label="Connections to the Bible">
+    <h2>Connections to the Bible <span class="saved">${links.length}</span></h2>
+    <ul>${links.map(l => `<li><span class="xs">${esc(xSpanLabel(l, chap))}</span> · <span class="xk">${esc(K[l.k] || l.k)}</span>
+      ${l.b.map(bibleBtn).join(" ")}
+      <div class="xn">${esc(l.n)}</div></li>`).join("")}</ul></section>`;
+}
+function xVerseChips(bookId, chap, v) {
+  const links = xLinksFor(bookId, chap).filter(l => l.x[2] != null && l.x[1] === chap && l.x[2] === v);
+  if (!links.length) return "";
+  return `<div class="xchips">${links.map(l => `<span class="xk">${esc(S.xrefs.kinds[l.k] || l.k)}</span> ${l.b.map(bibleBtn).join(" ")}`).join(" ")}</div>`;
 }
 function renderExtra() {
   const ch = S.xChapters.get(S.xcur);
@@ -1095,7 +1166,7 @@ function renderExtra() {
         <button class="round" data-xgo="${next ? `X-${b.id}.${next}` : ""}" ${next ? "" : "disabled"} aria-label="Next chapter"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
       </div></div>
     <div class="xbanner"><strong>Extra-biblical reading.</strong> Not part of the Bible; included as historical and background reading, kept separate from Scripture.
-      <span class="xabout">${esc(b.about)}</span></div>`;
+      <span class="xabout">${esc(b.about)}</span></div>${xLinksBox(b.id, ch.chapter)}`;
   if (!cols.length) h += `<p class="empty">Choose a text above to read.</p>`;
   else {
     h += `<div class="par" style="grid-template-columns:40px ${cols.map(t => t.id === "GRC" ? "minmax(0,1.1fr)" : "minmax(0,1fr)").join(" ")}">
@@ -1104,10 +1175,11 @@ function renderExtra() {
       const key = `${S.xcur}.${v.v}`;
       h += `<div class="row ${store.get("hl." + key) ? "hl-yellow" : ""}" id="v${v.v}">
         <button class="vnum ${store.get("note." + key) ? "has-note" : ""}" data-verse="${v.v}" aria-label="Verse ${v.v}: notes and highlight">${v.v}</button>
-        ${cols.map(t => {
+        ${cols.map((t, ci) => {
           const txt = t.id === "GRC" ? v.grc : v.tr[t.id];
+          const chips = ci === cols.length - 1 ? xVerseChips(b.id, ch.chapter, v.v) : "";
           const cls = t.id === "GRC" ? "cell orig grc" : "cell";
-          return `<div class="${cls}" data-label="${esc(t.short)}" lang="${t.id === "GRC" ? "grc" : "en"}">${txt ? `<span class="t">${xWordsHtml(txt, t.id === "GRC")}</span>${t.id === "GRC" && S.opts.translit ? `<div class="tlline" lang="en-fonipa">${esc(greekTranslit(txt))}</div>` : ""}` : `<span class="missing">No verse with this number in this text</span>`}</div>`;
+          return `<div class="${cls}" data-label="${esc(t.short)}" lang="${t.id === "GRC" ? "grc" : "en"}">${txt ? `<span class="t">${xWordsHtml(txt, t.id === "GRC")}</span>${t.id === "GRC" && S.opts.translit ? `<div class="tlline" lang="en-fonipa">${esc(greekTranslit(txt))}</div>` : ""}${chips}` : `<span class="missing">No verse with this number in this text</span>${chips}`}</div>`;
         }).join("")}
       </div>`;
     }

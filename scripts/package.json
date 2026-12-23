@@ -1,10 +1,12 @@
 {
-  "name": "scripture-study-build",
+  "name": "aleftav-build",
   "private": true,
   "type": "module",
   "description": "Build-time tool: generates the parsha schedule from Hebcal",
   "dependencies": {
     "@hebcal/core": "^6.16.1",
-    "@hebcal/leyning": "^10.1.0"
+    "@hebcal/leyning": "^10.1.0",
+    "@hebcal/triennial": "^6.4.1",
+    "@hebcal/triennial": "^6.4.1"
   }
 }

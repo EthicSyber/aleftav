@@ -55,6 +55,26 @@ def test_names_of_god():
     assert "Jehovah" in aleftav.text("Ps 23:1", "YLT")
 
 
+def test_triennial_and_special_sabbaths():
+    if not parsha.has_triennial():          # needs aleftav-parsha 2026.12.1
+        return
+    t = parsha.triennial("2026-12-22")
+    assert (t.name, t.year, t.refs()[0]) == ("Vayechi", 2, "Gen 49:1-4")
+    sp = parsha.this_week("2027-01-05").special
+    assert sp.haftarah == ["Isa 66:1-24"] and sp.maftir == "Num 28:9-15"
+    assert parsha.triennial("2027-01-05").haftarah == ["Isa 66:1-24"]
+
+
+def test_bible_links_one_way():
+    assert extra.bible_links("1En", 1, 9)[0].bible == ["Jud 1:14-15"]
+    assert extra.bible_links("1Ma", 4, 59)[0].bible == ["Jhn 10:22"]
+    assert len(extra.bible_links()) >= 100
+    # every linked Bible passage exists
+    for l in extra.bible_links():
+        for ref in l.bible:
+            assert aleftav.passage(ref), ref
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aleftav"
-version = "0.1.5"
+version = "0.1.6"
 description = "Read and study the Bible in Hebrew, Aramaic and Greek, with transliteration, word meanings, parsha readings and a website you run on your own computer."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -32,7 +32,7 @@ classifiers = [
 # The data lives in separate packages so each carries its own license and stays under PyPI's size limit.
 dependencies = [
   "aleftav-bible>=2026.12",
-  "aleftav-parsha>=2026.12",
+  "aleftav-parsha>=2026.12.1",   # 2026.12.1 adds the triennial cycle and special Sabbaths
   "aleftav-extra>=2026.12",
 ]
 

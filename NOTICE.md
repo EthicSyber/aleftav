@@ -40,7 +40,7 @@ Cambridge, CC BY 4.0.*
 
 | What | From | License |
 |---|---|---|
-| Weekly Torah portions, aliyot, haftarot, and the 2025–2036 reading schedule (Diaspora and Israel) | Hebcal.com, generated with @hebcal/core and @hebcal/leyning | CC BY 4.0 |
+| Weekly Torah portions, aliyot, haftarot, special Sabbaths, and the 2025–2036 reading schedule (Diaspora and Israel), annual and triennial | Hebcal.com, generated with @hebcal/core, @hebcal/leyning and @hebcal/triennial | CC BY 4.0 |
 
 The Hebcal libraries were used only at build time to generate the data; none of their code is included.
 

@@ -355,8 +355,10 @@ The normalisation search uses: lower case, accents and vowel points removed, pun
 
 ## Parsha: `aleftav.parsha`
 
-Weekly Torah portions, annual cycle, from Hebcal.com. The schedule covers 2025–2036, for the Diaspora and
-for Israel. Verse ranges are in English numbering, so they work directly with `aleftav.passage()`.
+Weekly Torah portions from Hebcal.com, in the **annual** cycle and the **triennial** cycle (the Rabbinical
+Assembly's system), including the special readings of Sabbaths such as Rosh Chodesh, Shekalim and
+Chanukah. The schedule covers 2025–2036, for the Diaspora and for Israel. Verse ranges are in English
+numbering, so they work directly with `aleftav.passage()`.
 
 ### `parsha.this_week(date=None, israel=False) -> Week | None`
 
@@ -384,7 +386,47 @@ Every Shabbat reading in the schedule.
 
 ### `class Week`
 
-`date` (ISO string), `name`, `portion`.
+`date` (ISO string), `name`, `portion`, and `special`: a `Special`, or `None` on an ordinary Sabbath.
+
+### `class Special`
+
+The readings of a special Sabbath, which replace the usual ones: `haftarah_why` ("Shabbat Rosh Chodesh"),
+`haftarah` (references), `maftir_why`, `maftir` (a reference, or `""`).
+
+```python
+>>> parsha.this_week("2027-01-05").special
+Special(haftarah_why='Shabbat Rosh Chodesh', haftarah=['Isa 66:1-24'], maftir_why='Shabbat Rosh Chodesh', maftir='Num 28:9-15')
+```
+
+### The triennial cycle
+
+The triennial cycle reads one third of each portion a year, so the whole Torah is read over three years.
+
+#### `parsha.triennial(date=None, israel=False) -> TriennialWeek | None`
+
+The triennial reading for the coming Shabbat, or for `date` if it is a Shabbat.
+
+```python
+>>> t = parsha.triennial("2026-12-22")
+>>> t.name, t.year, t.refs()[:2]
+('Vayechi', 2, ['Gen 49:1-4', 'Gen 49:5-7'])
+```
+
+#### `parsha.triennial_schedule(israel=False) -> list[TriennialWeek]`
+
+Every Shabbat from 2025 to 2036. `parsha.has_triennial()` says whether the installed data includes it
+(it needs `aleftav-parsha` 2026.12.1 or newer).
+
+#### `class TriennialWeek`
+
+| Field / method | Meaning |
+|---|---|
+| `date`, `name`, `portion` | As in `Week` |
+| `year` | 1, 2 or 3: the year of the three-year cycle |
+| `aliyot` | The seven aliyot, as references |
+| `maftir`, `maftir_why` | The maftir, and the reason when a special Sabbath replaces it |
+| `haftarah`, `haftarah_why` | The haftarah; when empty, read the portion's usual one (`portion.haftarah`) |
+| `refs()` | The aliyot, ready for `aleftav.passage()` |
 
 ### `class Portion`
 
@@ -506,6 +548,32 @@ English text search: `(ref, source id, text)`. Accents and case are ignored.
 >>> extra.search("Watchers", ["1 Enoch"])[0][:2]
 ('1En.1.5', 'CHA')
 ```
+
+### Connections to the Bible
+
+#### `extra.bible_links(book=None, chapter=None, verse=None) -> list[BibleLink]`
+
+Where these books quote, retell or recall the Bible, and where the Bible quotes or refers to them. The
+links go one way: from the extra reading to the Bible. Nothing in the Bible functions links back.
+
+```python
+>>> l = extra.bible_links("1En", 1, 9)[0]
+>>> l.phrase, l.bible, l.note
+('quoted in', ['Jud 1:14-15'], 'Jude 14–15 quotes this verse, introducing it as the prophecy of Enoch, “the seventh from Adam”.')
+>>> [l.bible for l in extra.bible_links("1Ma", 4, 59)]
+[['Jhn 10:22']]
+```
+
+`class BibleLink` fields:
+
+| Field | Meaning |
+|---|---|
+| `passage` | The extra-reading passage, e.g. `"1 Maccabees 4:36-59"`, or `"Jubilees 18"` for a whole chapter |
+| `kind` | `quoted`, `quotes`, `retells`, `names`, `parallel` or `background` |
+| `phrase` | How it reads: "quoted in", "quotes", "retells", "recalls", "parallels", "background to" |
+| `bible` | Bible references, usable with `aleftav.passage()` |
+| `note` | A short explanation |
+| `span` | `(book id, chapter1, verse1, chapter2, verse2)`; the verses are `None` for whole chapters |
 
 ### `extra.attribution() -> list[dict]`
 

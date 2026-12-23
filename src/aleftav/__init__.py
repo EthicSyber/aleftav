@@ -19,7 +19,7 @@ Aleftav (אֵת, alef-tav) is named for the first and last letters of the Hebrew
 
 Run `aleftav serve` to open the website, or `aleftav --help` for the command line.
 """
-__version__ = "0.1.5"
+__version__ = "0.1.6"
 
 from .bible import (  # noqa: E402
     Book, Hit, Verse, Word, book, books, chapter, concordance, describe_grammar, fold, lexicon,

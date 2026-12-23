@@ -299,7 +299,7 @@ which takes Hebrew, Greek, transliterations and Strong's numbers.
 ## `aleftav parsha`: the weekly Torah portion
 
 ```bash
-aleftav parsha [NAME] [--date YYYY-MM-DD] [--israel]
+aleftav parsha [NAME] [--date YYYY-MM-DD] [--israel] [--triennial]
 ```
 
 With no name, it shows the portion for the coming Shabbat. It lists the seven aliyot as references
@@ -324,6 +324,33 @@ Vayechi  וַיְחִי  · Shabbat 2026-12-26
 | `NAME` | A portion by name: `Bereshit`, `"Lech Lecha"`, `Vayakhel-Pekudei` |
 | `--date` | The portion for the Shabbat on or after that date |
 | `--israel` | Use the Israel schedule. It differs from the Diaspora schedule in some weeks after festivals |
+| `--triennial`, `-3` | The triennial cycle: this week's third of the portion, and which year of the three-year cycle it is |
+
+On a **special Sabbath** (Rosh Chodesh, Shekalim, Chanukah and others), the maftir and haftarah it
+replaces are shown with the reason:
+
+```bash
+$ aleftav parsha --date 2027-01-05
+Vaera  וָאֵרָא  · Shabbat 2027-01-09 · Shabbat Rosh Chodesh
+  Torah: Exodus 6:2-9:35
+    ...
+    Maftir: Num 28:9-15  (Shabbat Rosh Chodesh)
+  Haftarah: Isa 66:1-24  (Shabbat Rosh Chodesh)
+```
+
+The **triennial cycle** (the Rabbinical Assembly's system, as published by Hebcal) reads one third of each
+portion a year, so the whole Torah is read over three years:
+
+```bash
+$ aleftav parsha --triennial
+Vayechi  וַיְחִי  · Shabbat 2026-12-26 · triennial year 2 of 3
+  The whole portion: Genesis 47:28-50:26
+    1: Gen 49:1-4
+    ...
+    7: Gen 49:22-26
+    Maftir: Gen 49:22-26
+  Haftarah: 1Ki 2:1-12
+```
 
 Read an aliyah straight away:
 
@@ -347,6 +374,7 @@ aleftav extra books
 aleftav extra read REF [--greek]
 aleftav extra index BOOK [WORD] [--greek]
 aleftav extra search TEXT
+aleftav extra links BOOK [CHAPTER]
 ```
 
 The books are 1 Enoch (`1En`), Jubilees (`Jub`), Jasher (`Jsr`), and 1–4 Maccabees (`1Ma`, `2Ma`, `3Ma`,
@@ -399,6 +427,23 @@ Leave out the word to see a book's most frequent words. Add `--greek` for the Gr
 aleftav extra index 1En
 aleftav extra index 4Ma --greek
 ```
+
+### `extra links`: connections to the Bible
+
+These are the places where a book quotes, retells or recalls the Bible, and where the Bible quotes or refers
+to it. `extra read` also shows a connection under the verse where it starts.
+
+```bash
+$ aleftav extra links 1En
+1 Enoch 1:2 · recalls Gen 5:21-24
+    Enoch, who “walked with God” (Genesis 5:21–24).
+1 Enoch 1:9 · quoted in Jud 1:14-15
+    Jude 14–15 quotes this verse, introducing it as the prophecy of Enoch, “the seventh from Adam”.
+...
+8 connections to the Bible
+```
+
+The links go one way, from the extra reading to the Bible. The Bible commands never point to these books.
 
 ### `extra search`
 

@@ -4,7 +4,7 @@ Build the parsha (weekly Torah portion) data and the Extra-Biblical Reading libr
 
 Run after build_data.py (it reads the built Bible chapters to convert Hebrew verse numbers):
   node scripts/gen_parsha.mjs sources/hebcal/parsha_raw.json   # needs `npm install` in scripts/ once
-  python3 scripts/build_extra.py
+  python3 scripts/build_extra.py                 # or --parsha-only to rebuild just data/parsha.json
 
 Reads (all public domain or openly licensed; see README):
   sources/hebcal/parsha_raw.json        Hebcal portions + schedule (CC BY 4.0, credit Hebcal.com)
@@ -36,7 +36,7 @@ HEBCAL_BOOKS = {
     "Joshua": "Jos", "Judges": "Jdg", "I Samuel": "1Sa", "II Samuel": "2Sa", "I Kings": "1Ki",
     "II Kings": "2Ki", "Isaiah": "Isa", "Jeremiah": "Jer", "Ezekiel": "Ezk", "Hosea": "Hos",
     "Joel": "Jol", "Amos": "Amo", "Obadiah": "Oba", "Jonah": "Jon", "Micah": "Mic", "Nahum": "Nam",
-    "Habakkuk": "Hab", "Zephaniah": "Zep", "Haggai": "Hag", "Zechariah": "Zec", "Malachi": "Mal",
+    "Habakkuk": "Hab", "Nachum": "Nam", "Zephaniah": "Zep", "Haggai": "Hag", "Zechariah": "Zec", "Malachi": "Mal",
 }
 
 
@@ -64,6 +64,7 @@ def convert_range(r, rev, warnings):
     out = [book]
     for part in (r["b"], r["e"]):
         c, v = part.split(":")
+        v = re.sub(r"\D", "", v)          # "5a" (first half of verse 5) -> verse 5
         key = (book, f"{int(c)}.{int(v)}")
         if key not in rev:
             warnings.append(f"no English verse for Hebrew {book} {c}:{v}")
@@ -90,13 +91,53 @@ def build_parsha():
             "haft": [convert_range(h, rev, warnings) for h in p["haft"]], "haftara": p["haftara"],
             "seph": [convert_range(h, rev, warnings) for h in p["seph"]], "sephardic": p["sephardic"],
         }
-    data = {"portions": portions, "schedule": raw["schedule"],
+    # Triennial cycle: each week reads one third of the portion; ranges converted like the annual ones
+    tri = {}
+    for where, weeks in (raw.get("triennial") or {}).items():
+        rows = []
+        for wk in weeks:
+            row = {"d": wk["date"], "p": wk["name"], "y": wk["year"],
+                   "a": [dict(n=a["n"], r=convert_range(a, rev, warnings), **({"why": a["reason"]} if a.get("reason") else {}))
+                         for a in wk["aliyot"]]}
+            if wk.get("maftir"):
+                row["m"] = convert_range(wk["maftir"], rev, warnings)
+                if wk["maftir"].get("reason"):
+                    row["mwhy"] = wk["maftir"]["reason"]
+            if wk.get("haft"):
+                # skip a range that names a verse that doesn't exist (Hebcal's data has "Isaiah 4:20" as part
+                # of a Ki Teitzei haftarah; Isaiah 4 has 6 verses), rather than guess what was meant
+                ok = [h for h in wk["haft"] if HEBCAL_BOOKS.get(h["k"]) and all(
+                    (HEBCAL_BOOKS[h["k"]], f"{int(x.split(':')[0])}.{int(re.sub(r'\D', '', x.split(':')[1]))}") in rev
+                    for x in (h["b"], h["e"]))]
+                for h in wk["haft"]:
+                    if h not in ok:
+                        warnings.append(f"skipped haftarah range {h['k']} {h['b']}-{h['e']} ({wk['name']})")
+                if ok:
+                    row["h"] = [convert_range(h, rev, warnings) for h in ok]
+                    if wk.get("hwhy"):
+                        row["hwhy"] = wk["hwhy"]
+            rows.append(row)
+        tri[where] = rows
+    # Special Sabbaths: the haftarah and/or maftir that replace the usual ones on a given date
+    special = {}
+    for where, days in (raw.get("special") or {}).items():
+        special[where] = {}
+        for d, sp in days.items():
+            row = {}
+            if sp.get("haft"):
+                row.update(why=sp["why"], h=[convert_range(h, rev, warnings) for h in sp["haft"]])
+            if sp.get("maftir"):
+                row.update(mwhy=sp["mwhy"], m=convert_range(sp["maftir"], rev, warnings))
+            special[where][d] = row
+    data = {"portions": portions, "schedule": raw["schedule"], **({"triennial": tri} if tri else {}),
+            **({"special": special} if special else {}),
             "attribution": {"name": "Torah reading schedule and aliyot", "by": "Hebcal.com",
                             "license": "CC BY 4.0", "url": "https://www.hebcal.com/"}}
     with open(os.path.join(OUT, "parsha.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     print(f"Parsha: {len(portions)} portions, {len(raw['schedule']['diaspora'])} weeks (Diaspora), "
-          f"{len(raw['schedule']['israel'])} weeks (Israel); {len(warnings)} warnings {warnings[:5]}")
+          f"{len(raw['schedule']['israel'])} weeks (Israel); triennial: "
+          f"{', '.join(f'{k} {len(v)}' for k, v in tri.items()) or 'none'}; {len(warnings)} warnings {warnings[:5]}")
 
 
 # ---------------------------------------------------------------------------
@@ -265,6 +306,8 @@ def build_extra():
 
 
 if __name__ == "__main__":
+    import sys
     build_parsha()
-    print("Extra-Biblical Reading:")
-    build_extra()
+    if "--parsha-only" not in sys.argv:
+        print("Extra-Biblical Reading:")
+        build_extra()

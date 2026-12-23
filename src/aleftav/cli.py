@@ -5,9 +5,10 @@
   aleftav words "Gen 1:1"           each Hebrew/Greek word: spelling, transliteration, meaning, Strong's
   aleftav word G3056                dictionary entry; also accepts λόγος, logos, ruach
   aleftav search "living water"     search the translations (quote it for an exact phrase)
-  aleftav parsha                    this week's Torah portion (--israel, --date, or a portion name)
+  aleftav parsha                    this week's Torah portion (--israel, --date, --triennial, or a portion name)
   aleftav extra read "1 Mac 4:59"   extra-biblical reading (not Scripture)
   aleftav extra index 1Ma Judas     every verse of a book a word is in (English or Greek)
+  aleftav extra links 1En           where a book quotes, retells or is quoted by the Bible
   aleftav sources                   data sources and licenses
 """
 from __future__ import annotations
@@ -96,20 +97,44 @@ def cmd_search(a):
 
 def cmd_parsha(a):
     from . import parsha
+    if a.triennial:
+        if a.name:
+            _out("--triennial shows a week's reading: use it without a portion name, with --date if needed.")
+            return 2
+        t = parsha.triennial(a.date, a.israel)
+        if not t:
+            _out("The schedule runs to the end of 2036.")
+            return 1
+        p = t.portion
+        _out(f"{p.name}  {p.hebrew}  · Shabbat {t.date} · triennial year {t.year} of 3")
+        _out(f"  The whole portion: {p.summary}")
+        for n, ref in enumerate(t.aliyot, 1):
+            _out(f"    {n}: {ref}")
+        if t.maftir:
+            _out(f"    Maftir: {t.maftir}" + (f"  ({t.maftir_why})" if t.maftir_why else ""))
+        haft = ", ".join(t.haftarah) if t.haftarah else p.haftarah
+        _out(f"  Haftarah: {haft}" + (f"  ({t.haftarah_why})" if t.haftarah_why else ""))
+        return 0
     if a.name:
         p = parsha.portion(a.name)
-        date = None
+        date, sp = None, None
     else:
         wk = parsha.this_week(a.date, a.israel)
         if not wk:
             _out("The schedule runs to the end of 2036.")
             return 1
-        p, date = wk.portion, wk.date
-    _out(f"{p.name}  {p.hebrew}" + (f"  · Shabbat {date}" if date else ""))
+        p, date, sp = wk.portion, wk.date, wk.special
+    label = sp and (sp.haftarah_why or sp.maftir_why)
+    _out(f"{p.name}  {p.hebrew}" + (f"  · Shabbat {date}" if date else "") + (f" · {label}" if label else ""))
     _out(f"  Torah: {p.summary}")
     for al, ref in zip(p.aliyot, p.refs()):
         _out(f"    {al['n']}: {ref}")
-    _out(f"  Haftarah: {p.haftarah}" + (f"  (Sephardic: {p.haftarah_sephardic})" if p.haftarah_sephardic != p.haftarah else ""))
+    if sp and sp.maftir:
+        _out(f"    Maftir: {sp.maftir}  ({sp.maftir_why})")
+    if sp and sp.haftarah:
+        _out(f"  Haftarah: {', '.join(sp.haftarah)}  ({sp.haftarah_why})")
+    else:
+        _out(f"  Haftarah: {p.haftarah}" + (f"  (Sephardic: {p.haftarah_sephardic})" if p.haftarah_sephardic != p.haftarah else ""))
 
 
 def cmd_extra(a):
@@ -120,13 +145,26 @@ def cmd_extra(a):
             _out(f"{b.id:<4} {b.name}  ({len(b.chapters)} chapters{', with Greek' if b.greek else ''})")
             _out(_wrap(b.about))
     elif a.action == "read":
-        for v in extra.passage(" ".join(a.args)):
+        vs = extra.passage(" ".join(a.args))
+        for v in vs:
             _out(v.label)
             if v.greek and a.greek:
                 _out(_wrap(v.greek))
             for k, t in v.texts.items():
                 _out(_wrap(t if len(v.texts) == 1 else f"{k}: {t}"))
+            for l in extra.bible_links(v.book, v.chapter, v.verse):
+                if l.span[2] is not None and (l.span[1], l.span[2]) == (v.chapter, v.verse):
+                    _out(f"    → {l.phrase} {', '.join(l.bible)}: {l.note}")
             _out()
+    elif a.action == "links":
+        if not a.args:
+            _out("Usage: aleftav extra links BOOK [CHAPTER]   e.g.  aleftav extra links 1Ma 4")
+            return 2
+        links = extra.bible_links(a.args[0], int(a.args[1]) if len(a.args) > 1 else None)
+        for l in links:
+            _out(f"{l.passage} · {l.phrase} {', '.join(l.bible)}")
+            _out(_wrap(l.note))
+        _out(f"\n{len(links)} connection{'s' if len(links) != 1 else ''} to the Bible")
     elif a.action == "index":
         if not a.args:
             _out("Usage: aleftav extra index BOOK [WORD]   e.g.  aleftav extra index 1Ma Judas")
@@ -211,10 +249,11 @@ def main(argv=None) -> int:
     s.add_argument("name", nargs="?", help="a portion name, e.g. Bereshit; default: this week")
     s.add_argument("--date", help="YYYY-MM-DD")
     s.add_argument("--israel", action="store_true", help="use the Israel schedule")
+    s.add_argument("--triennial", "-3", action="store_true", help="the triennial cycle: this week's third of the portion")
     s.set_defaults(fn=cmd_parsha)
 
     s = sub.add_parser("extra", help="extra-biblical reading (not Scripture)")
-    s.add_argument("action", choices=["books", "read", "index", "search"])
+    s.add_argument("action", choices=["books", "read", "index", "search", "links"])
     s.add_argument("args", nargs="*")
     s.add_argument("--greek", action="store_true", help="read: show the Greek; index: list Greek words")
     s.set_defaults(fn=cmd_extra)
