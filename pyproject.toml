@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aleftav"
-version = "0.1.2"
+version = "0.1.3"
 description = "Read and study the Bible in Hebrew, Aramaic and Greek, with transliteration, word meanings, parsha readings and a website you run on your own computer."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -20,6 +20,12 @@ classifiers = [
   "Natural Language :: Hebrew",
   "Natural Language :: Greek",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Religion",
   "Topic :: Text Processing :: Linguistic",
 ]

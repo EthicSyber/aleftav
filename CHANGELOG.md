@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.3
 
 - Python 3.10 or newer is now required. Python 3.9 reached end of life in October 2025 and is no longer
   available on GitHub's build machines. The automatic checks test 3.10 and 3.14.
+- The package lists the Python versions it supports (3.10 to 3.14), so the README's Python badge shows them.
 
 ## 0.1.2
 
