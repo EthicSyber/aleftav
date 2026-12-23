@@ -27,8 +27,10 @@ messages, with no jokes about Scripture. Describe other traditions neutrally.
   - Don't add any other book without the maintainer's explicit approval.
   - Don't present these books as Scripture, and don't merge them into Bible results.
 - **Parsha:** annual cycle only for now. A triennial cycle may come later.
-- Publishing the site publicly is planned for later. Don't add analytics, tracking, accounts or external
-  requests: the app must work fully offline.
+- The website is published with GitHub Pages (`.github/workflows/pages.yml`, which takes the data from the
+  PyPI data packages). A custom domain may come later. Don't add analytics, tracking, accounts or external
+  requests: the app must work fully offline and as a plain static site under a sub-path (`/aleftav/`), so
+  keep every URL relative.
 
 ## Repository layout
 
@@ -115,6 +117,18 @@ fill the defaults back in, so if you add a field, add its default in both places
   index keys, a final `σ` becomes `ς` and lunate `ϲ` becomes `σ`.
 - **Maqaf.** Hebrew words ending in `־` join the next word with no space, both in `Verse.original` and in
   the transliteration line.
+- **Names of God in transliteration.** The rules exist twice, as `respectful_reading()` in `bible.py` and
+  `respectfulReading()` in `app.js`, and the two must stay identical. The rules:
+  - The Name is written YHWH, and Yah is written YAH.
+  - Other names are capitalized only where STEPBible's gloss capitalizes them ("God", "Lord", "Spirit").
+  - *Bene ha-'elohim* stays lower case; this is the maintainer's decision.
+  - The tests in `tests/test_basic.py` cover these rules. After changing either copy, compare the two
+    across every verse.
+  - In English glosses and lexicon text the Name is shown as LORD: `respect_text()` in `bible.py` and
+    `respectText()` in `app.js`. These are applied when data is loaded, not stored in the data.
+  - The translations (BSB, KJV, YLT) are never altered. They are shown exactly as published (the
+    maintainer's decision).
+  - "Hear it" never pronounces the Name: `speakText()` substitutes Adonai, or Elohim for H3069.
 - **Unwritten Qere words** have `text == "[ ]"`. Skip them in transliteration.
 - **Strong's numbers** are STEPBible's extended form: zero-padded to 4 digits, plus an optional sense
   letter (`H0430G`). `normalize_strong()` accepts loose input.

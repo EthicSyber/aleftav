@@ -39,7 +39,7 @@ pip install aleftav
 >>> v.original
 'בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃'
 >>> v.transliteration
-"bereshit bara' 'elohim 'et hashamayim ve'et ha'aretz"
+"bereshit bara' 'Elohim 'et hashamayim ve'et ha'aretz"
 >>> [(w.reading, w.gloss) for w in v.words][:3]
 [('bereshit', 'in beginning'), ("bara'", 'he created'), ("'elohim", 'God')]
 ```
@@ -154,7 +154,7 @@ One word as written in the verse.
 | `i` | `int` | Position in the verse, from 1 |
 | `text` | `str` | As written: Hebrew with vowel points and cantillation marks; Greek with accents |
 | `translit` | `str` | STEP-style transliteration: syllables split by dots, the stressed Hebrew syllable capitalised (`"ba.Ra'"`) |
-| `reading` | `str` | The same, for reading aloud: no dots, lower case (`"bara'"`) |
+| `reading` | `str` | The same, for reading aloud: no dots; Hebrew in lower case, with **names of God capitalized** (`"bara'"`, `"YHWH"`, `"la-YHWH"`, `"'Elohim"`, `"Theos"`; see below) |
 | `gloss` | `str` | English meaning **in this verse** (`"he created"`) |
 | `sense` | `str` | The dictionary meaning of the main word (`"to create"`) |
 | `strong` | `str` | Extended Strong's number (`"H1254A"`, `"G3056"`); the trailing letter picks one sense or person |
@@ -173,6 +173,31 @@ One word as written in the verse.
 ```
 
 A word that is read but not written (a few *Qere* places in the Hebrew) has `text == "[ ]"`.
+
+**Names of God in `reading` and `Verse.transliteration`.**
+
+- The Name (יהוה, `H3068`/`H3069`) is written **YHWH**, and *Yah* (`H3050`) **YAH**.
+- Other names are capitalized only where the word refers to God. The test is the word's gloss, which
+  STEPBible writes as "God", "Lord", "Spirit", "Father" for God and as "gods", "lord", "spirit" otherwise.
+  The names covered are:
+  - Hebrew and Aramaic: Elohim, Eloah, Elah, El, Elyon, Adonai and Adon, Shaddai, and Tzeva'ot after the Name;
+  - Greek: Theos, Kyrios, Pneuma, Patēr, Christos and Iēsous.
+- *Bene ha-'elohim* ("sons of God", Genesis 6:2, Job 1:6) stays lower case.
+- `Word.translit` keeps STEPBible's original spelling.
+- **In English text from the lexicon** (`Word.gloss`, `Word.sense`, word parts, `concordance()`,
+  `lexicon()`, `lookup()`), the Name is shown as **LORD**, the way English Bibles print it. The Name
+  written in transliteration inside definitions is shown as YHWH. `aleftav.respect_text(s)` applies the
+  same rule to any text.
+- **The translations** (`Verse.translations`, `text()`, `search()`) are left exactly as published.
+
+```python
+>>> aleftav.verse("Deu 6:4").transliteration
+"shema' yisra'el YHWH 'Eloheinu YHWH 'echad"
+>>> aleftav.verse("Ps 29:1").transliteration
+"havu la-YHWH benei 'elim havu la-YHWH kavod va'oz"
+>>> aleftav.respectful_reading("H0430G", "'E.lo.Him", "God")
+"'Elohim"
+```
 
 ---
 

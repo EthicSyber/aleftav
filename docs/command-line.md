@@ -138,15 +138,15 @@ aleftav read REF [--tr BSB|KJV|YLT ...] [--original | -o] [--translit | -t]
 ```bash
 $ aleftav read "Num 6:24-26" -t --tr KJV
 Numbers 6:24
-    yevarekhkha yahweh veyishmerekha
+    yevarekhkha YHWH veyishmerekha
     The Lord bless thee, and keep thee:
 
 Numbers 6:25
-    ya'er yahweh panav 'eleikha vichuneka
+    ya'er YHWH panav 'eleikha vichuneka
     The Lord make his face shine upon thee, and be gracious unto thee:
 
 Numbers 6:26
-    yisa' yahweh panav 'eleikha veyasem lekha shalom
+    yisa' YHWH panav 'eleikha veyasem lekha shalom
     The Lord lift up his countenance upon thee, and give thee peace.
 ```
 
@@ -173,6 +173,22 @@ Genesis 1:1
 - `ch` is a throaty *h* (as in Bach), and `kh` is the soft *k*.
 - `ē` and `ō` are long vowels.
 - Words joined by a Hebrew maqaf are written with a hyphen: `'al-penei`.
+
+**Names of God** are written with capitals:
+
+- **The Name** (יהוה) appears as **YHWH**, and its short form *Yah* as **YAH**, all in capitals, the way
+  English Bibles print LORD.
+- **Other names** are capitalized where they refer to God: *'Elohim*, *'Adonai*, *'El*, *'Elyon*,
+  *Shaddai*, *Tzeva'ot* after the Name, and in Greek *Theos*, *Kyrios*, *Patēr*, *Pneuma*, *Christos*
+  and *Iēsous*. The same word stays lower case when it means something else ("other gods", "my lord").
+- *Bene ha-'elohim* ("sons of God", Genesis 6:2, Job 1:6) is kept lower case.
+- A prefix is joined with a hyphen (`la-YHWH`, `ha-'Elohim`). Where the prefix takes the place of the
+  first letter, an apostrophe marks the join (`l'Elohim`, `l'Adonai`).
+- In word meanings and dictionary entries, the Name is shown as **LORD**, the way English Bibles print it
+  (`aleftav words "Ps 23:1"` shows `YHWH` with the meaning `LORD`).
+- The translations themselves are shown exactly as their translators published them. Young's Literal
+  Translation has "Jehovah", and the KJV has "JEHOVAH" in a few verses.
+- On the website, the **Hear it** button reads the Name aloud as *Adonai*, as is traditional.
 
 ---
 

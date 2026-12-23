@@ -69,7 +69,8 @@ def cmd_word(a):
         return 1
     for h in hits[:8]:
         e = bible.lexicon(h["id"]) or {}
-        _out(f"{h['lemma']}  {h['translit'].replace('.', '')}  {h['id']}  ({e.get('lang', '')})")
+        reading = bible.respectful_reading(h["id"], h["translit"], h["gloss"]) or h["translit"].replace(".", "")
+        _out(f"{h['lemma']}  {reading}  {h['id']}  ({e.get('lang', '')})")
         _out(f"  {h['gloss']} · {h['count']} times, first in {bible.ref_label(h['first'])}")
         if a.full and e.get("def"):
             plain = re.sub(r"<br\s*/?>", "\n", e["def"])

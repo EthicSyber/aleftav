@@ -133,6 +133,25 @@ When you rebuild the data (for example after STEPBible publishes corrections):
 3. If the program needs the new data, raise the minimum in the main `pyproject.toml`
    (`"aleftav-bible>=2027.3"`) and release the program as above.
 
+## The website (GitHub Pages)
+
+The website is published at **https://ethicsyber.github.io/aleftav/** by `.github/workflows/pages.yml`.
+It copies the web app from `src/aleftav/web` and takes the data from the data packages on PyPI, so the
+data never needs to be in git.
+
+**One-time setup:**
+
+1. Open the repository's **Settings → Pages**.
+2. Under **Build and deployment → Source**, choose **GitHub Actions**. Don't use "Deploy from a branch":
+   the repository's top level isn't a website, and the data isn't in git.
+3. Open **Actions → pages → Run workflow**.
+
+After that it updates by itself whenever a push to `main` changes the website. After uploading new data
+packages, run it again by hand to pick up the new data.
+
+**Your own domain** (later): in Settings → Pages, enter it under **Custom domain**, and add the DNS
+record GitHub shows you at your domain registrar.
+
 ## If something goes wrong
 
 | Message | Cause |

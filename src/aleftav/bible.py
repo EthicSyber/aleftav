@@ -6,7 +6,7 @@ a Strong's-keyed lexicon, a concordance, and search.
     'In the beginning was the Word, and the Word was with God, and the Word was God.'
     >>> v = aleftav.verse("Gen 1:1")
     >>> v.transliteration
-    "bereshit bara' 'elohim 'et hashamayim ve'et ha'aretz"
+    "bereshit bara' 'Elohim 'et hashamayim ve'et ha'aretz"
 """
 from __future__ import annotations
 
@@ -40,6 +40,100 @@ def fold(s: str) -> str:
     return re.sub(r"[\s.'’ʼ\-־/\\׃,;:·]", "", s.lower())
 
 
+# --------------------------------------------------------------------------- names of God
+# In the transliteration, names of God are written with capitals:
+#   - the Name (יהוה) as YHWH, and its short form Yah as YAH: all capitals, like LORD in English Bibles;
+#   - other names (Elohim, Eloah, El, Elyon, Adonai, Shaddai; Greek Theos, Kyrios, Pneuma, Pater,
+#     Christos, Iesous) with a capital, but only where the word refers to God. STEPBible's English gloss
+#     tells which: it writes "God", "Lord", "Spirit", "Father" with a capital for God and "gods", "lord",
+#     "spirit", "father" in lower case otherwise.
+#   - bene ha-'elohim ("sons of God", Gen 6:2, Job 1:6) stays lower case, as the maintainer asked.
+# Prefixes are joined with a hyphen (la-YHWH, ha-'Elohim); where the prefix swallows the alef, an
+# apostrophe marks the join (l'Elohim, l'Adonai).
+NAME_STRONGS = ("H3068", "H3069")
+YAH_STRONGS = ("H3050",)
+HEB_NAMES = {"H0430": "el", "H0433": "el", "H0426": "el", "H0410": "el", "H5945": "elyon",
+             "H0136": "adon", "H0113": "adon", "H7706": "shaddai"}
+GRK_NAMES = ("G2316", "G2962", "G4151", "G3962", "G5547", "G2424")
+_DIVINE_GLOSS = re.compile(r"\b(God|Lord|LORD|Almighty|Most High|Yahweh|Spirit|Father|Christ|Messiah|Jesus)\b")
+_SONS_OF = ("H1121", "H1247")          # ben / bar: "sons of", "son of"
+_TZEVAOT = "H6635"                     # tzeva'ot, "hosts": part of the title YHWH Tzeva'ot
+
+
+# The Name in English text from the lexicon and glosses (not in the translations, which are shown exactly
+# as their translators published them): "Yahweh"/"Jehovah" are shown as LORD, the way English Bibles print
+# it, and the Name written in transliteration (ye.ho.vah) as YHWH.
+_NAME_TEXT = [
+    (re.compile(r"YHWH\|Yahweh"), "LORD"),
+    (re.compile(r"<i>ye\.ho\.v[ai]h</i>"), "<i>YHWH</i>"),
+    (re.compile(r"\b(?:Yahweh|Jehovah|JEHOVAH|YAHWEH)\b"), "LORD"),
+]
+
+
+def respect_text(s: str) -> str:
+    """English gloss or definition text with the Name shown as LORD (see above)."""
+    if not s or not ("ahweh" in s or "ehovah" in s or "EHOVAH" in s or "ye.ho.v" in s or "AHWEH" in s):
+        return s
+    for pat, rep in _NAME_TEXT:
+        s = pat.sub(rep, s)
+    return s
+
+
+def _cap(s: str) -> str:
+    """Capitalise the first letter, skipping a leading apostrophe (alef/ayin)."""
+    for n, c in enumerate(s):
+        if c.isalpha():
+            return s[:n] + c.upper() + s[n + 1:]
+    return s
+
+
+def _join(prefix: str, stem: str) -> str:
+    return f"{prefix}-{stem}" if prefix else stem
+
+
+def respectful_reading(strong: str, translit: str, gloss: str, prev_strong: str = "") -> str | None:
+    """The reading of a word with names of God capitalised, or None if the word isn't one."""
+    if not translit:
+        return None
+    base = strong[:5]
+    plain = translit.replace(".", "")
+    if base.startswith("G"):
+        if base in GRK_NAMES and _DIVINE_GLOSS.search(gloss or ""):
+            return _cap(plain)
+        return None
+    low = plain.lower()
+    if base == _TZEVAOT and prev_strong[:5] in NAME_STRONGS + ("H0430",):
+        return _cap(low)
+    if base in NAME_STRONGS:
+        m = re.search(r"yahweh|yehovah|yehovih|yehowah|yahveh", low)   # however the vowels are written
+        if m:
+            rest = re.sub(r"(\s+)(\S)", lambda x: x.group(1) + x.group(2).upper(), low[m.end():])   # YHWH Tzeva'ot
+            return _join(low[:m.start()], "YHWH") + rest
+        m = re.match(r"(ha)(shem.*)$", low)                                                     # ha-Shem
+        return _join(m.group(1), _cap(m.group(2))) if m else low.upper()
+    if base in YAH_STRONGS:
+        m = re.search(r"yah", low)
+        return _join(low[:m.start()], "YAH") + low[m.end():] if m else low.upper()
+    kind = HEB_NAMES.get(base)
+    if not kind or not _DIVINE_GLOSS.search(gloss or "") or prev_strong.startswith(_SONS_OF):
+        return None
+    if kind == "shaddai":
+        m = re.search(r"shad", low)
+        return _join(low[:m.start()], _cap(low[m.start():])) if m else _cap(low)
+    if kind == "elyon":
+        m = re.search(r"'?el(?=yon)", low)
+        return _join(low[:m.start()], _cap(low[m.start():])) if m else _cap(low)
+    first = "e" if kind == "el" else "a"
+    nxt = "l" if kind == "el" else "d"
+    m = re.search(rf"'{first}(?={nxt})", low)                     # 'elohim, ha'elohim, 'adonai
+    if m:
+        return _join(low[:m.start()], _cap(low[m.start():]))
+    m = re.match(rf"^(.+?){first}({nxt}.*)$", low)               # lelohim -> l'Elohim, ladonai -> l'Adonai
+    if m:
+        return f"{m.group(1)}'{first.upper()}{m.group(2)}"
+    return _cap(low)
+
+
 # --------------------------------------------------------------------------- models
 @dataclass
 class Book:
@@ -67,11 +161,18 @@ class Word:
     parts: list[dict] = field(default_factory=list)   # prefixes/suffixes for Hebrew, or crasis parts for Greek
     editions: str = ""        # Greek: which printed editions include the word
     raw: dict = field(default_factory=dict, repr=False)
+    prev_strong: str = field(default="", repr=False)   # the previous word's Strong's number (for "sons of God")
 
     @property
     def reading(self) -> str:
-        """Transliteration for reading aloud: no syllable dots, all lower-case."""
-        return self.translit.replace(".", "").lower()
+        """Transliteration for reading aloud: no syllable dots. Hebrew is lower case (STEP's capitals only
+        mark stress); Greek keeps the capitals of proper names. Names of God are capitalised: YHWH, YAH,
+        'Elohim, 'Adonai, Theos, Kyrios ... (see respectful_reading)."""
+        r = respectful_reading(self.strong, self.translit, self.gloss, self.prev_strong)
+        if r is not None:
+            return r
+        plain = self.translit.replace(".", "")
+        return plain if self.lang == "Greek" else plain.lower()
 
     def lexicon(self) -> dict | None:
         return lexicon(self.strong)
@@ -207,12 +308,15 @@ def _chapter(bid: str, c: int) -> dict:
 
 def _word(w: dict, heb: bool) -> Word:
     parts = [dict(p) for p in w.get("parts", [])]
-    sense = w.get("sense", "")
+    for p in parts:
+        if "gloss" in p:
+            p["gloss"] = respect_text(p["gloss"])
+    sense = respect_text(w.get("sense", ""))
     if heb and not sense:
         main = next((p for p in parts if p.get("main")), parts[0] if parts else None)
         sense = (main or {}).get("gloss", "")
     return Word(
-        i=w["i"], text=w.get("text") or "[ ]", translit=w.get("translit", ""), gloss=w.get("gloss", ""),
+        i=w["i"], text=w.get("text") or "[ ]", translit=w.get("translit", ""), gloss=respect_text(w.get("gloss", "")),
         strong=w.get("strong", ""), grammar=w.get("grammar", ""),
         lang=w.get("lang") or ("Hebrew" if heb else "Greek"), sense=sense, parts=parts,
         editions="" if heb else w.get("editions", ALL_EDITIONS), raw=w)
@@ -227,7 +331,10 @@ def chapter(book_name: str, number: int) -> list[Verse]:
     out = []
     for v in ch["verses"]:
         ref = f"{b.id}.{number}.{v['v']}"
-        out.append(Verse(b.id, int(number), v["v"], [_word(w, heb) for w in v["words"]],
+        words = [_word(w, heb) for w in v["words"]]
+        for prev, w in zip(words, words[1:]):
+            w.prev_strong = prev.strong
+        out.append(Verse(b.id, int(number), v["v"], words,
                          {t: _text(t)[ref] for t in trs if ref in _text(t)}, v.get("heb", "")))
     return out
 
@@ -280,11 +387,21 @@ def lexicon(strong: str) -> dict | None:
     sid = normalize_strong(strong)
     b = _bucket("lex", sid)
     if sid in b:
-        return dict(b[sid])
+        return _respect_entry(b[sid])
     for k in sorted(b):                        # "H0430" -> its first sense "H0430G"
         if k.startswith(sid):
-            return dict(b[k])
+            return _respect_entry(b[k])
     return None
+
+
+def _respect_entry(e: dict) -> dict:
+    e = dict(e)
+    for k in ("gloss", "def"):
+        if k in e:
+            e[k] = respect_text(e[k])
+    if "senses" in e:
+        e["senses"] = [dict(x, gloss=respect_text(x.get("gloss", ""))) for x in e["senses"]]
+    return e
 
 
 def lexicon_all(strong: str) -> list[dict]:
@@ -294,7 +411,7 @@ def lexicon_all(strong: str) -> list[dict]:
     for k, v in sorted(_bucket("lex", sid).items()):
         if k.startswith(sid) and v.get("id", k) not in seen:
             seen.add(v.get("id", k))
-            out.append(dict(v))
+            out.append(_respect_entry(v))
     return out
 
 
@@ -304,7 +421,7 @@ def concordance(strong: str) -> list[tuple[str, int, str]]:
     out = []
     for k, rows in sorted(_bucket("conc", sid).items()):
         if k.startswith(sid):
-            out.extend((r[0], r[1], r[2]) for r in rows)
+            out.extend((r[0], r[1], respect_text(r[2])) for r in rows)
     return out
 
 
@@ -376,6 +493,6 @@ def lookup(word: str) -> list[dict]:
     for i in ids:
         L = _lemmas().get(i)
         if L:
-            out.append({"id": i, "lemma": L[0], "translit": L[1], "gloss": L[2], "strong": L[3],
+            out.append({"id": i, "lemma": L[0], "translit": L[1], "gloss": respect_text(L[2]), "strong": L[3],
                         "count": L[4], "first": L[5]})
     return out

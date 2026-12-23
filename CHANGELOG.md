@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.1
+
+- **Names of God are capitalized in the transliteration**: the Name (יהוה) as **YHWH** and Yah as **YAH**,
+  like LORD in English Bibles; Elohim, Adonai, El, Elyon, Shaddai and Tzeva'ot (after the Name), and in
+  Greek Theos, Kyrios, Pneuma, Patēr, Christos and Iēsous, wherever the word refers to God. *Bene
+  ha-'elohim* ("sons of God") stays lower case.
+- Greek transliteration keeps the capitals of proper names (Iēsous, Israēl).
+- **The Name in word meanings and the dictionary** is shown as **LORD**, the way English Bibles print it
+  (it was "Yahweh"/"Jehovah"). The translations are unchanged and appear exactly as published.
+- **Hear it** reads the Name aloud as *Adonai*, as is traditional.
+- The website can be published with GitHub Pages (`.github/workflows/pages.yml`).
+
+## 0.1.0 (2026-12-22)
 
 The first release, with data packages at `2026.12.0`.
 

@@ -33,6 +33,28 @@ def test_parsha():
     assert parsha.portion("lech lecha").summary.startswith("Genesis 12")
 
 
+def test_names_of_god():
+    assert aleftav.verse("Num 6:24").transliteration == "yevarekhkha YHWH veyishmerekha"
+    assert aleftav.verse("Gen 1:1").transliteration.startswith("bereshit bara' 'Elohim")
+    assert "YHWH 'Eloheinu" in aleftav.verse("Deu 6:4").transliteration
+    assert "la-YHWH Tzeva'ot" in aleftav.verse("1 Sam 1:3").transliteration
+    assert "halu-YAH" in aleftav.verse("Ps 150:6").transliteration
+    assert "ha-'Elohim" in aleftav.verse("1 Kgs 18:39").transliteration
+    # lower case where the word does not name God, and for bene ha-'elohim
+    assert "ha'elohim" in aleftav.verse("Gen 6:2").transliteration
+    assert "benei ha'elohim" in aleftav.verse("Job 1:6").transliteration
+    assert "'elohim 'acherim" in aleftav.verse("Exo 20:3").transliteration
+    assert "ladoni" in aleftav.verse("Ps 110:1").transliteration
+    # Greek
+    assert "ton Theon kai Theos" in aleftav.verse("John 1:1").transliteration
+    assert "Iēsoun" in aleftav.verse("Acts 2:36").transliteration
+    # the Name in English glosses and the dictionary: LORD; translations untouched
+    assert aleftav.verse("Ps 23:1").words[0].gloss == "LORD"
+    assert "Yahweh" not in aleftav.lexicon("H0430")["def"] and "<i>YHWH</i>" in aleftav.lexicon("H0430")["def"]
+    assert all("ahweh" not in g and "ehovah" not in g for _, _, g in aleftav.concordance("H3068"))
+    assert "Jehovah" in aleftav.text("Ps 23:1", "YLT")
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

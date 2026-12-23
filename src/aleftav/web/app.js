@@ -72,6 +72,15 @@ const EXTRA_ALIASES = {
 /* ------------------------------------------------------------------ */
 /* Data loading                                                        */
 /* ------------------------------------------------------------------ */
+/* The Name in English gloss and dictionary text (not in the translations, which are shown exactly as
+   published): "Yahweh"/"Jehovah" as LORD, like English Bibles; the Name in transliteration as YHWH.
+   Same rules as respect_text() in bible.py. */
+const NAME_TEXT = [[/YHWH\|Yahweh/g, "LORD"], [/<i>ye\.ho\.v[ai]h<\/i>/g, "<i>YHWH</i>"], [/\b(?:Yahweh|Jehovah|JEHOVAH|YAHWEH)\b/g, "LORD"]];
+function respectText(s) {
+  if (!s || !/ahweh|ehovah|EHOVAH|ye\.ho\.v|AHWEH/.test(s)) return s;
+  for (const [re, rep] of NAME_TEXT) s = s.replace(re, rep);
+  return s;
+}
 async function getJSON(url) {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
@@ -84,9 +93,10 @@ async function loadChapter(id) {
     // The data files leave out empty fields to stay small; fill the defaults back in.
     for (const v of ch.verses) for (const w of v.words) {
       w.text ||= "[ ]";   // a few Qere/Ketiv places have no written word, only a note
-      w.gloss ??= ""; w.translit ??= ""; w.grammar ??= ""; w.strong ??= "";
+      w.gloss = respectText(w.gloss ?? ""); w.translit ??= ""; w.grammar ??= ""; w.strong ??= "";
+      if (w.sense) w.sense = respectText(w.sense);
       w.lang ||= heb ? "Hebrew" : "Greek";
-      (w.parts || []).forEach(p => { p.text ??= ""; p.gloss ??= ""; p.grammar ??= ""; p.main ??= false; });
+      (w.parts || []).forEach(p => { p.text ??= ""; p.gloss = respectText(p.gloss ?? ""); p.grammar ??= ""; p.main ??= false; });
       if (heb) {
         w.type ||= "L";
         if (!w.sense) { const m = (w.parts || []).find(p => p.main) || (w.parts || [])[0]; w.sense = (m && m.gloss) || ""; }
@@ -104,7 +114,15 @@ async function loadChapter(id) {
 async function ensureBuckets(ids, dir, loaded, into) {
   const need = [...new Set(ids.filter(Boolean).map(id => id.slice(0, 3)))].filter(b => !loaded.has(b));
   await Promise.all(need.map(async b => {
-    try { Object.assign(into, await getJSON(`data/${dir}/${b}.json`)); } catch (e) { /* no entries in that range */ }
+    try {
+      const got = await getJSON(`data/${dir}/${b}.json`);
+      for (const k in got) {
+        const e = got[k];
+        if (dir === "conc") e.forEach(r => { r[2] = respectText(r[2]); });
+        else { e.gloss = respectText(e.gloss); e.def = respectText(e.def); (e.senses || []).forEach(x => { x.gloss = respectText(x.gloss); }); }
+      }
+      Object.assign(into, got);
+    } catch (e) { /* no entries in that range */ }
     loaded.add(b);
   }));
 }
@@ -346,10 +364,77 @@ function renderReader() {
 }
 // The whole verse read aloud in English letters, word by word (STEP marks syllables with dots
 // and the stressed Hebrew syllable with a capital; both are dropped here for easy reading).
+/* Names of God in the transliteration (same rules as respectful_reading() in bible.py):
+   the Name as YHWH and Yah as YAH, all capitals like LORD in English Bibles; other names capitalised
+   only where the word refers to God (STEPBible's gloss says "God", "Lord", "Spirit"... with a capital);
+   bene ha-'elohim ("sons of God") stays lower case; prefixes joined with a hyphen: la-YHWH, ha-'Elohim. */
+const NAME_STRONGS = ["H3068", "H3069"], YAH_STRONGS = ["H3050"], TZEVAOT = "H6635";
+const HEB_NAMES = { H0430: "el", H0433: "el", H0426: "el", H0410: "el", H5945: "elyon", H0136: "adon", H0113: "adon", H7706: "shaddai" };
+const GRK_NAMES = ["G2316", "G2962", "G4151", "G3962", "G5547", "G2424"];
+const DIVINE_GLOSS = /\b(God|Lord|LORD|Almighty|Most High|Yahweh|Spirit|Father|Christ|Messiah|Jesus)\b/;
+const SONS_OF = ["H1121", "H1247"];
+const capFirst = s => s.replace(/[A-Za-zĀ-ſ]/, c => c.toUpperCase());
+const joinPre = (pre, stem) => pre ? `${pre}-${stem}` : stem;
+function respectfulReading(w, prevStrong = "") {
+  if (!w.translit) return null;
+  const base = (w.strong || "").slice(0, 5), gloss = w.gloss || "";
+  const plain = w.translit.replace(/\./g, "");
+  if (base.startsWith("G")) return GRK_NAMES.includes(base) && DIVINE_GLOSS.test(gloss) ? capFirst(plain) : null;
+  const low = plain.toLowerCase();
+  let m;
+  if (base === TZEVAOT && [...NAME_STRONGS, "H0430"].includes(prevStrong.slice(0, 5))) return capFirst(low);
+  if (NAME_STRONGS.includes(base)) {
+    if ((m = low.match(/yahweh|yehovah|yehovih|yehowah|yahveh/))) {   // however the vowels are written
+      const rest = low.slice(m.index + m[0].length).replace(/(\s+)(\S)/g, (x, sp, c) => sp + c.toUpperCase());
+      return joinPre(low.slice(0, m.index), "YHWH") + rest;
+    }
+    return (m = low.match(/^(ha)(shem.*)$/)) ? joinPre(m[1], capFirst(m[2])) : low.toUpperCase();
+  }
+  if (YAH_STRONGS.includes(base)) {
+    return (m = low.match(/yah/)) ? joinPre(low.slice(0, m.index), "YAH") + low.slice(m.index + 3) : low.toUpperCase();
+  }
+  const kind = HEB_NAMES[base];
+  if (!kind || !DIVINE_GLOSS.test(gloss) || SONS_OF.some(p => prevStrong.startsWith(p))) return null;
+  if (kind === "shaddai") return (m = low.match(/shad/)) ? joinPre(low.slice(0, m.index), capFirst(low.slice(m.index))) : capFirst(low);
+  if (kind === "elyon") return (m = low.match(/'?el(?=yon)/)) ? joinPre(low.slice(0, m.index), capFirst(low.slice(m.index))) : capFirst(low);
+  const first = kind === "el" ? "e" : "a", nxt = kind === "el" ? "l" : "d";
+  if ((m = low.match(new RegExp(`'${first}(?=${nxt})`)))) return joinPre(low.slice(0, m.index), capFirst(low.slice(m.index)));
+  if ((m = low.match(new RegExp(`^(.+?)${first}(${nxt}.*)$`)))) return `${m[1]}'${first.toUpperCase()}${m[2]}`;
+  return capFirst(low);
+}
+/** A word read aloud: no syllable dots; Hebrew lower case (STEP's capitals mark stress); Greek keeps proper-name capitals. */
+function readingOf(w, prevStrong = "") {
+  const r = respectfulReading(w, prevStrong);
+  if (r !== null) return r;
+  const plain = (w.translit || "").replace(/\./g, "");
+  return w.lang === "Greek" ? plain : plain.toLowerCase();
+}
+/** A dictionary form (lemma) read aloud, with the same capitals for names of God. */
+function lemmaReading(strong, translit, gloss) {
+  const r = respectfulReading({ strong: strong || "", translit: translit || "", gloss: gloss || "" });
+  return r !== null ? r : (translit || "");
+}
+/* "Hear it": the Name (יהוה) is never pronounced; it is read as Adonai (or Elohim where Adonai comes
+   just before it, H3069), as tradition does and as its vowel points signal. Prefixes are kept: la- + Adonai. */
+const isTheName = w => (w.parts && w.parts.length ? w.parts : [w]).some(p => NAME_STRONGS.includes((p.strong || "").slice(0, 5)));
+function speakText(w) {
+  const clean = t => stripCantillation((t || "").replace(/[\\/׃־]/g, " "));
+  if (!isTheName(w)) return clean(w.text);
+  const parts = w.parts && w.parts.length ? w.parts : [w];
+  const at = parts.findIndex(p => NAME_STRONGS.includes((p.strong || "").slice(0, 5)));
+  const read = (parts[at].strong || "").startsWith("H3069") ? "אֱלֹהִים" : "אֲדֹנָי";
+  return parts.slice(0, at).map(p => clean(p.text)).join("") + read;
+}
+function prevStrongOf(vnum, i) {
+  const ch = S.chapters.get(S.cur), v = ch && ch.verses.find(x => x.v === vnum);
+  const p = v && v.words.find(x => x.i === i - 1);
+  return (p && p.strong) || "";
+}
 function verseTranslit(v) {
   const words = v.words.filter(w => w.translit && w.text !== "[ ]");
   // words joined by a maqaf (־) are read as one: 'al-penei, not 'al- penei
-  const line = words.map((w, n) => (n && !/־$/.test(words[n - 1].text) ? " " : "") + w.translit.replace(/\./g, "").toLowerCase()).join("");
+  const line = words.map((w, n) => (n && !/־$/.test(words[n - 1].text) ? " " : "") +
+    readingOf(w, (v.words[v.words.indexOf(w) - 1] || {}).strong || "")).join("");
   return line ? `<div class="tlline" lang="en-fonipa" dir="ltr">${esc(line)}</div>` : "";
 }
 function setTranslit(on) {
@@ -380,7 +465,7 @@ function wordCard(w, v, heb) {
   const g = w.gloss.replace(/[<>]/g, "") || "—";
   return `<button class="${cls}" data-v="${v}" data-i="${w.i}">
     <span class="o ${heb ? "hbo" : "grc"}" lang="${heb ? "hbo" : "grc"}">${esc(showText(w, heb))}</span>
-    ${S.opts.translit ? `<span class="tl">${syllables(w.translit)}</span>` : ""}
+    ${S.opts.translit ? `<span class="tl">${(r => r !== null ? esc(r) : syllables(w.translit))(respectfulReading(w, prevStrongOf(v, w.i)))}</span>` : ""}
     <span class="gl">${esc(g)}</span>
     <span class="sn">${esc(w.strong)}</span>
   </button>`;
@@ -499,13 +584,13 @@ function wordPanel() {
   let h = `<div class="wp-head">
     <div class="big ${heb ? "hbo" : "grc"}" lang="${heb ? "hbo" : "grc"}">${esc(stripCantillation(w.text.replace(/\\/g, "")).replace(/[^\p{L}\p{M}־]/gu, ""))}</div>
     <div class="meta">
-      <span class="syl">${syllables(w.translit)}</span>
+      <span class="syl">${(r => r !== null ? esc(r) : syllables(w.translit))(respectfulReading(w, prevStrongOf(S.sel.v, w.i)))}</span>
       <span class="badge lang-${lang}">${lang}</span>
       ${e.loan ? `<span class="badge loan">from ${esc(e.loan)}</span>` : ""}
       ${isVariant(w) ? `<span class="badge var">variant</span>` : ""}
       <span class="badge">${esc(w.strong)}</span>
     </div>
-    <div class="meta">Dictionary form: <span lang="${heb ? "hbo" : "grc"}" class="${heb ? "heb" : "grk"}" style="font-size:20px">${esc(e.lemma || w.lemma || "")}</span> <span class="syl">${esc(e.translit || "")}</span> · ${refLabel(ref)}${hebRef}</div>
+    <div class="meta">Dictionary form: <span lang="${heb ? "hbo" : "grc"}" class="${heb ? "heb" : "grk"}" style="font-size:20px">${esc(e.lemma || w.lemma || "")}</span> <span class="syl">${esc(lemmaReading(e.id || w.strong, e.translit, e.gloss))}</span> · ${refLabel(ref)}${hebRef}</div>
   </div>`;
 
   // ---- meaning here
@@ -537,7 +622,7 @@ function wordPanel() {
       <span class="lg ${heb ? "hbo" : "grc"}" lang="${heb ? "hbo" : "grc"}">${esc(heb ? stripCantillation(t.glyph) : t.glyph)}</span>
       <span class="ln">${esc(t.name)}</span><span class="ls">${esc(t.sound)}</span>
       ${t.notes.map(n => `<span class="lm">${esc(n)}</span>`).join("")}</div>`).join("")}</div>
-    ${"speechSynthesis" in window ? `<button class="btn ghost speak" id="speakBtn" data-text="${esc(stripCantillation(w.text.replace(/[\\/׃־]/g, " ")))}" data-lang="${heb ? "he-IL" : "el-GR"}">Hear it</button>
+    ${"speechSynthesis" in window ? `<button class="btn ghost speak" id="speakBtn" data-text="${esc(speakText(w))}" data-lang="${heb ? "he-IL" : "el-GR"}">Hear it</button>${isTheName(w) ? `<span class="saved">The Name is read aloud as <em>Adonai</em>, as is traditional.</span>` : ""}
       <span class="saved">Uses your device's ${heb ? "Hebrew" : "Greek"} voice (modern pronunciation), if one is installed.</span>` : ""}
   </div>`;
 
@@ -743,7 +828,10 @@ async function runSearch(raw) {
   if (ref) { await jumpTo(ref); return; }
   S.searchHtml = `<p class="empty">Searching the whole Bible…</p>`; S.tab = "search"; openPanel(); renderPanel();
 
-  if (!S.lemmas) [S.lemmas, S.forms] = await Promise.all([getJSON("data/lemmas.json"), getJSON("data/forms.json")]);
+  if (!S.lemmas) {
+    [S.lemmas, S.forms] = await Promise.all([getJSON("data/lemmas.json"), getJSON("data/forms.json")]);
+    for (const k in S.lemmas) S.lemmas[k][2] = respectText(S.lemmas[k][2]);
+  }
   const strongQ = q.match(/^([GH])0*(\d{1,4})([A-Z]?)$/i);
   const fq = fkey(q);
 
@@ -793,7 +881,7 @@ async function runSearch(raw) {
     h += `<div class="sr-group"><h3>Hebrew, Aramaic &amp; Greek words</h3>${lemmaHits.map(g => `
       <button class="hit" data-jump="${g.first[0]}/${g.first[1]}">
         <span class="r">${esc(g.key)} · ${g.count.toLocaleString()} time${g.count === 1 ? "" : "s"} · first at ${esc(refLabel(g.first[0]))}</span>
-        <span class="x"><span class="${g.key.startsWith("G") ? "grk" : "heb"}" style="font-size:20px">${esc(g.L[0])}</span> <em>${syllables(g.L[1])}</em> · ${esc(g.L[2])}</span>
+        <span class="x"><span class="${g.key.startsWith("G") ? "grk" : "heb"}" style="font-size:20px">${esc(g.L[0])}</span> <em>${(r => r !== null ? esc(r) : syllables(g.L[1]))(respectfulReading({ strong: g.key, translit: g.L[1], gloss: g.L[2] }))}</em> · ${esc(g.L[2])}</span>
       </button>`).join("")}</div>`;
   }
   for (const { t, hits } of Object.values(verseHits)) {
@@ -1056,7 +1144,10 @@ async function xWordPanel() {
   if (!b) return `<p class="empty">Open a book to use its word index.</p>`;
   const greekBooks = S.xIndex.books.filter(x => x.greek).map(x => x.id);
   await Promise.all([ensureXIdx(S.xIndex.books.map(x => x.id)), ensureXText()]);
-  if (!S.lemmas) [S.lemmas, S.forms] = await Promise.all([getJSON("data/lemmas.json"), getJSON("data/forms.json")]);
+  if (!S.lemmas) {
+    [S.lemmas, S.forms] = await Promise.all([getJSON("data/lemmas.json"), getJSON("data/forms.json")]);
+    for (const k in S.lemmas) S.lemmas[k][2] = respectText(S.lemmas[k][2]);
+  }
   const note = `<p class="saved xnote">${esc(b.name)} is extra-biblical reading, not Scripture.</p>`;
   if (!S.xWord) {
     return `<div class="xhead"><h2 style="margin:0;font:600 20px var(--font-read)">Word index · ${esc(b.name)}</h2>

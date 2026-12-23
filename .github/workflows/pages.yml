@@ -1,0 +1,67 @@
+# Publish the Aleftav website with GitHub Pages: https://ethicsyber.github.io/aleftav/
+#
+# The site is the web app (src/aleftav/web) plus the data. The data isn't in git, so it is taken from
+# the published data packages on PyPI (aleftav-bible, aleftav-parsha, aleftav-extra).
+#
+# One-time setup: repository Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+# Runs on every push to main that changes the website, and whenever you start it by hand
+# (Actions -> pages -> Run workflow), for example after uploading new data packages.
+
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/aleftav/web/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Get the data from PyPI
+        run: pip install aleftav-bible aleftav-parsha aleftav-extra
+
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/data
+          cp -r src/aleftav/web/. _site/
+          bible=$(python -c "import aleftav_bible; print(aleftav_bible.DATA)")
+          parsha=$(python -c "import aleftav_parsha; print(aleftav_parsha.DATA)")
+          extra=$(python -c "import aleftav_extra; print(aleftav_extra.DATA)")
+          cp -r "$bible"/. _site/data/
+          cp "$parsha"/parsha.json _site/data/
+          cp -r "$extra"/extra _site/data/
+          touch _site/.nojekyll
+          echo "Site: $(du -sh _site | cut -f1), $(find _site -type f | wc -l) files"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

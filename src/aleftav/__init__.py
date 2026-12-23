@@ -7,7 +7,7 @@ Aleftav (אֵת, alef-tav) is named for the first and last letters of the Hebrew
     aleftav.text("John 3:16", "KJV")              # English text
     v = aleftav.verse("Gen 1:1")
     v.original                                    # בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים ...
-    v.transliteration                             # bereshit bara' 'elohim ...
+    v.transliteration                             # bereshit bara' 'Elohim ...
     for w in v.words: print(w.text, w.reading, w.gloss, w.strong)
     aleftav.lexicon("H7225")                      # dictionary entry
     aleftav.concordance("G3056")                  # every place a word occurs
@@ -19,17 +19,17 @@ Aleftav (אֵת, alef-tav) is named for the first and last letters of the Hebrew
 
 Run `aleftav serve` to open the website, or `aleftav --help` for the command line.
 """
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .bible import (  # noqa: E402
     Book, Hit, Verse, Word, book, books, chapter, concordance, describe_grammar, fold, lexicon,
-    lexicon_all, lookup, parse_ref, passage, ref_label, search, text, translations, verse,
+    lexicon_all, lookup, parse_ref, passage, ref_label, respect_text, respectful_reading, search, text, translations, verse,
 )
 from ._data import DataNotInstalled  # noqa: E402
 from . import parsha, extra  # noqa: E402,F401
 
 __all__ = [
     "Book", "Hit", "Verse", "Word", "book", "books", "chapter", "concordance", "describe_grammar", "fold",
-    "lexicon", "lexicon_all", "lookup", "parse_ref", "passage", "ref_label", "search", "text", "translations",
+    "lexicon", "lexicon_all", "lookup", "parse_ref", "passage", "ref_label", "respect_text", "respectful_reading", "search", "text", "translations",
     "verse", "parsha", "extra", "DataNotInstalled", "__version__",
 ]

@@ -40,7 +40,7 @@ works offline, and everything in it is public domain or openly licensed.
 **אֵת** (*'et*), a small word that has no English translation and stands twice in the Bible's first verse:
 
 > בְּרֵאשִׁית בָּרָא אֱלֹהִים **אֵת** הַשָּׁמַיִם וְאֵת הָאָרֶץ<br>
-> *bereshit bara' 'elohim **'et** hashamayim ve'et ha'aretz*<br>
+> *bereshit bara' 'Elohim **'et** hashamayim ve'et ha'aretz*<br>
 > In the beginning God created the heaven and the earth. (Genesis 1:1)
 
 The first and the last letters, the beginning and the end. The project is offered to the glory of
@@ -56,6 +56,7 @@ God, who says: *"I am Alpha and Omega, the beginning and the end, the first and 
 | **Original languages** | The Hebrew and Aramaic Old Testament (Leningrad Codex) and the Greek New Testament, every word tagged, from [STEPBible](https://www.stepbible.org/) |
 | **Transliteration on and off** | A line of English letters under every verse shows how the Hebrew or Greek sounds. Toggle it with one button or the `T` key |
 | **Tap a word** | See it spelled out letter by letter with vowel points or accents, its meaning in this verse, every dictionary sense, its grammar in plain English, Hebrew prefixes and suffixes, and Greek manuscript editions |
+| **Reverence for the Name** | The Name is written YHWH in transliteration and LORD in word meanings, and is read aloud as Adonai. Other names of God are capitalized wherever they refer to Him |
 | **Concordance** | Every place a word occurs, grouped by how it is translated, so you can see its meaning shift with context |
 | **Three translations** | BSB, KJV and YLT in parallel columns, or under each word in interlinear view |
 | **Search** | English words or phrases, Hebrew or Greek (accents optional), transliterations (`ruach`, `logos`), Strong's numbers (`G3056`), or references (`Jn 3:16`) |
@@ -96,6 +97,8 @@ aleftav serve
 ```
 
 Your browser opens at **http://localhost:8000**. Press `Ctrl+C` in the terminal to stop.
+
+Or read it online, with nothing to install: **https://ethicsyber.github.io/aleftav/**
 
 To use it on your phone or tablet at home, run `aleftav serve --host 0.0.0.0` and open
 `http://<your computer's IP>:8000` on the other device.
@@ -153,7 +156,7 @@ from aleftav import parsha, extra
 
 v = aleftav.verse("Gen 1:1")
 v.original              # 'בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃'
-v.transliteration       # "bereshit bara' 'elohim 'et hashamayim ve'et ha'aretz"
+v.transliteration       # "bereshit bara' 'Elohim 'et hashamayim ve'et ha'aretz"
 v.text("KJV")           # 'In the beginning God created the heaven and the earth.'
 
 for w in v.words:
@@ -284,7 +287,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [CLAUDE.md](CLAUDE.md) for convention
 - [x] Parsha, annual cycle
 - [x] Extra-biblical reading with word index
 - [x] Python package and command line
-- [ ] Publish the website at its own address
+- [x] Website online with GitHub Pages
+- [ ] The website at its own domain
 - [ ] Bible cross-references for the extra-biblical books (e.g. Jude 14–15 ↔ 1 Enoch 1:9)
 - [ ] People and places index
 - [ ] Triennial parsha cycle
