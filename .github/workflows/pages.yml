@@ -13,7 +13,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["src/aleftav/web/**", "docs/**", "mkdocs.yml", "mkdocs_overrides/**", "NOTICE.md", ".github/workflows/pages.yml"]
+    paths: ["src/aleftav/web/**", "docs/**", "mkdocs.yml", "mkdocs_overrides/**", "NOTICE.md", "CHANGELOG.md", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
