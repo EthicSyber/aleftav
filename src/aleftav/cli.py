@@ -1,5 +1,6 @@
 """The `aleftav` command.
 
+  aleftav today                     a verse for today from the week's Torah portion, and the portion
   aleftav serve                     open the website on this computer
   aleftav read "John 1:1-5"         read a passage (add --translit, --original, --tr KJV)
   aleftav words "Gen 1:1"           each Hebrew/Greek word: spelling, transliteration, meaning, Strong's
@@ -9,6 +10,7 @@
   aleftav extra read "1 Mac 4:59"   extra-biblical reading (not Scripture)
   aleftav extra index 1Ma Judas     every verse of a book a word is in (English or Greek)
   aleftav extra links 1En           where a book quotes, retells or is quoted by the Bible
+  aleftav extra names 1Ma [Judas]   the people and places of a book, and who they are
   aleftav sources                   data sources and licenses
 """
 from __future__ import annotations
@@ -51,6 +53,36 @@ def cmd_read(a):
             if txt:
                 _out(_wrap(txt if len(trs) == 1 else f"{t}: {txt}"))
         _out()
+
+
+def cmd_today(a):
+    from . import bible, parsha
+    t = parsha.today(a.date, a.israel, a.triennial)
+    if not t:
+        _out("The schedule runs to the end of 2036.")
+        return 1
+    p, sp = t.week.portion, t.week.special
+    vs = bible.passage(t.verse)
+    first, last = vs[0], vs[-1]
+    _out(f"A verse for today · {first.label}" + (f"-{last.verse}" if last.verse != first.verse else ""))
+    if a.original:
+        _out(_wrap(" ".join(v.original for v in vs)))
+    if a.translit:
+        _out(_wrap(" ".join(v.transliteration for v in vs)))
+    trs = [x.upper() for x in (a.tr or ["BSB"])]
+    for tr in trs:
+        txt = " ".join(v.text(tr) or "" for v in vs).strip()
+        if txt:
+            _out(_wrap(txt if len(trs) == 1 else f"{tr}: {txt}"))
+    tri = f", triennial year {t.triennial_year}" if t.triennial_year else ""
+    ords = ["", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th"]
+    _out(f"    From {t.weekday}'s reading of {p.name}: the {ords[t.aliyah]} aliyah{tri}, {t.reading}")
+    _out()
+    label = sp and (sp.haftarah_why or sp.maftir_why)
+    _out(f"This week's Torah portion · {p.name}  {p.hebrew}  · Shabbat {t.week.date}" + (f" · {label}" if label else ""))
+    _out(f"    {p.summary}")
+    _out("    aleftav parsha" + (" --triennial" if a.triennial else "") + " for the aliyot and haftarah")
+    return 0
 
 
 def cmd_words(a):
@@ -156,6 +188,30 @@ def cmd_extra(a):
                 if l.span[2] is not None and (l.span[1], l.span[2]) == (v.chapter, v.verse):
                     _out(f"    → {l.phrase} {', '.join(l.bible)}: {l.note}")
             _out()
+    elif a.action == "names":
+        if not a.args:
+            _out("Usage: aleftav extra names BOOK [NAME]   e.g.  aleftav extra names 1Ma   or   aleftav extra names 1Ma Judas")
+            return 2
+        if len(a.args) > 1:
+            n = extra.name(a.args[0], " ".join(a.args[1:]))
+            _out(f"{n.name}  · {n.kind_label} · in {len(n.refs)} verse{'s' if len(n.refs) != 1 else ''} of {extra.book(n.book).name}")
+            if n.note:
+                _out(_wrap(n.note))
+            if n.bible:
+                _out("  In the Bible:" if n.same else "  Bible namesakes (not necessarily the same):")
+                for x in n.bible:
+                    _out(f"    {x.name} ({x.first}): {x.description}")
+            _out(_wrap(", ".join(r.split(" ", 1)[1] for r in n.refs)))
+            return 0
+        kinds = [("person", "People"), ("person+place", "People and places"), ("place", "Places"),
+                 ("people", "Peoples and nations"), ("angel", "Angels and spirits"), ("other", "Other names")]
+        all_ = extra.names(a.args[0])
+        for k, label in kinds:
+            ns = [n for n in all_ if n.kind == k]
+            if ns:
+                _out(f"{label} ({len(ns)})")
+                _out(_wrap(", ".join(f"{n.name} {len(n.refs)}" for n in ns)))
+        _out(f"\n{len(all_)} names · aleftav extra names {a.args[0]} NAME for one of them")
     elif a.action == "links":
         if not a.args:
             _out("Usage: aleftav extra links BOOK [CHAPTER]   e.g.  aleftav extra links 1Ma 4")
@@ -216,6 +272,15 @@ def main(argv=None) -> int:
     ap.add_argument("--version", action="version", version=f"aleftav {__version__}")
     sub = ap.add_subparsers(dest="cmd")
 
+    s = sub.add_parser("today", help="a verse for today from the week's Torah portion")
+    s.add_argument("--date", help="YYYY-MM-DD")
+    s.add_argument("--tr", action="append", help="translation: BSB (default), KJV, YLT; repeat for several")
+    s.add_argument("--original", "-o", action="store_true", help="show the Hebrew/Aramaic or Greek")
+    s.add_argument("--translit", "-t", action="store_true", help="show the transliteration")
+    s.add_argument("--israel", action="store_true", help="use the Israel schedule")
+    s.add_argument("--triennial", "-3", action="store_true", help="follow the triennial cycle")
+    s.set_defaults(fn=cmd_today)
+
     s = sub.add_parser("serve", help="open the website on this computer")
     s.add_argument("--port", type=int, default=8000)
     s.add_argument("--host", default="127.0.0.1", help="use 0.0.0.0 to reach it from other devices on your network")
@@ -253,7 +318,7 @@ def main(argv=None) -> int:
     s.set_defaults(fn=cmd_parsha)
 
     s = sub.add_parser("extra", help="extra-biblical reading (not Scripture)")
-    s.add_argument("action", choices=["books", "read", "index", "search", "links"])
+    s.add_argument("action", choices=["books", "read", "index", "search", "links", "names"])
     s.add_argument("args", nargs="*")
     s.add_argument("--greek", action="store_true", help="read: show the Greek; index: list Greek words")
     s.set_defaults(fn=cmd_extra)

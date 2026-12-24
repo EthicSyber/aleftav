@@ -14,13 +14,14 @@ const S = {
   index: null, lex: {}, morph: {}, conc: {},
   lexB: new Set(), concB: new Set(),   // which lexicon / concordance files are loaded
   lemmas: null, forms: null, text: {}, textFold: {},
-  mode: "bible",                   // "bible" | "parsha" | "extra"
+  mode: "home",                    // "home" | "bible" | "parsha" | "extra"
   parsha: null, portion: null,     // parsha data; the portion being read (banner + dimming)
   sched: store.get("sched", "diaspora"),
   cycle: store.get("cycle", "annual"),   // "annual" | "triennial"
   xIndex: null, xChapters: new Map(), xcur: null, xtrs: store.get("xtrs", null),
   xText: null, xFold: null,
   xIdx: {}, xWord: null, xKind: "en", xFilter: "",   // extra-reading word index; the word being studied
+  xNames: null, xName: null, xList: "words",          // people and places index; the name being studied
   chapters: new Map(),
   cur: null,                       // "Jhn.1"
   view: store.get("view", "parallel"),
@@ -260,7 +261,7 @@ function buildTopbar() {
   $("#searchForm").addEventListener("submit", e => { e.preventDefault(); runSearch($("#q").value); });
   document.addEventListener("keydown", e => {
     if (e.key.toLowerCase() === "t" && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test(document.activeElement.tagName)) { setTranslit(!S.opts.translit); return; }
-    if (e.key.toLowerCase() === "o" && !e.metaKey && !e.ctrlKey && !e.altKey && S.mode !== "extra" && !/input|textarea|select/i.test(document.activeElement.tagName)) { setOrig(!S.opts.orig); return; }
+    if (e.key.toLowerCase() === "o" && !e.metaKey && !e.ctrlKey && !e.altKey && S.mode !== "extra" && S.mode !== "parsha" && !/input|textarea|select/i.test(document.activeElement.tagName)) { setOrig(!S.opts.orig); return; }
     if (e.key === "/" && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); $("#q").focus(); }
     if (e.key === "Escape") $("#settings").classList.remove("open");
   });
@@ -285,7 +286,7 @@ function syncOrigChip() {
   c.setAttribute("aria-pressed", String(S.opts.orig));
 }
 function setOrig(on) {
-  S.opts.orig = on; store.set("opts", S.opts); syncOrigChip(); renderReader();
+  S.opts.orig = on; store.set("opts", S.opts); syncOrigChip(); if (S.mode === "home") renderHome(); else renderReader();
 }
 function syncTopbar() {
   $$("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode)));
@@ -462,15 +463,19 @@ function prevStrongOf(vnum, i) {
 function verseTranslit(v) {
   const words = v.words.filter(w => w.translit && w.text !== "[ ]");
   // words joined by a maqaf (־) are read as one: 'al-penei, not 'al- penei
-  const line = words.map((w, n) => (n && !/־$/.test(words[n - 1].text) ? " " : "") +
-    readingOf(w, (v.words[v.words.indexOf(w) - 1] || {}).strong || "")).join("");
+  // (a hyphen keeps them apart where the first word's transliteration doesn't already end in one)
+  let line = "";
+  words.forEach((w, n) => {
+    if (n) line += !/־$/.test(words[n - 1].text) ? " " : /-$/.test(line) ? "" : "-";
+    line += readingOf(w, (v.words[v.words.indexOf(w) - 1] || {}).strong || "");
+  });
   return line ? `<div class="tlline" lang="en-fonipa" dir="ltr">${esc(line)}</div>` : "";
 }
 function setTranslit(on) {
   S.opts.translit = on; store.set("opts", S.opts);
   const box = $("#optTranslit"); if (box) box.checked = on;
   const b = $("#tlToggle"); if (b) b.setAttribute("aria-pressed", String(on));
-  if (S.mode === "extra") renderExtra(); else renderReader();
+  if (S.mode === "extra") renderExtra(); else if (S.mode === "home") renderHome(); else renderReader();
 }
 function hebTitle(v) {
   return v.heb ? `title="Hebrew Bibles number this verse ${esc(v.heb.replace(".", ":"))}"` : "";
@@ -531,6 +536,8 @@ $("#readerInner").addEventListener("click", async e => {
   if (cy) { S.cycle = cy.dataset.cycle; store.set("cycle", S.cycle); showParsha(S.parshaView); return; }
   const rp = e.target.closest("[data-readportion]");
   if (rp) { startPortion(rp.dataset.readportion, rp.dataset.part, rp.dataset.date); return; }
+  const xo = e.target.closest("[data-xlistopen]");
+  if (xo) { S.xList = xo.dataset.xlistopen; S.xName = null; S.xWord = null; S.xFilter = ""; S.tab = "word"; openPanel(); markXWord(); renderPanel(); return; }
   const xg = e.target.closest("[data-xgo]");
   if (xg) { if (xg.dataset.xgo) go(xg.dataset.xgo); return; }
   const go_ = e.target.closest("[data-go]");
@@ -751,7 +758,13 @@ $("#panelBody").addEventListener("click", async e => {
   if (xj) { e.preventDefault(); const [id, v] = xj.dataset.xjump.split(":"); await goExtra(id, +v); return; }
   const xwd = e.target.closest("[data-xword]");
   if (xwd) { const [k, w] = xwd.dataset.xword.split("|"); S.xWord = { kind: k, key: w }; markXWord(); renderPanel(); return; }
-  if (e.target.closest("[data-xback]")) { S.xWord = null; markXWord(); renderPanel(); return; }
+  if (e.target.closest("[data-xback]")) { S.xWord = null; S.xName = null; markXWord(); renderPanel(); return; }
+  const xnm = e.target.closest("[data-xname]");
+  if (xnm) { S.xName = xnm.dataset.xname; S.xWord = null; S.xList = "names"; S.tab = "word"; openPanel(); markXWord(); renderPanel(); return; }
+  const xl = e.target.closest("[data-xlist]");
+  if (xl) { S.xList = xl.dataset.xlist; S.xFilter = ""; S.xName = null; S.xWord = null; renderPanel(); return; }
+  const bg = e.target.closest("[data-go]");
+  if (bg && bg.dataset.go) { go(bg.dataset.go, bg.dataset.goverse ? +bg.dataset.goverse : null); return; }
   const xk = e.target.closest("[data-xkind]");
   if (xk) { S.xKind = xk.dataset.xkind; S.xFilter = ""; renderPanel(); return; }
   const xb = e.target.closest("[data-xbible]");
@@ -806,7 +819,7 @@ $("#panelBody").addEventListener("change", e => {
   if (S.lastSearch) runSearch(S.lastSearch);
 });
 $("#panelBody").addEventListener("input", e => {
-  if (e.target.id === "xfilter") { S.xFilter = e.target.value; const l = $("#xlist"); if (l) l.innerHTML = xListHtml(); return; }
+  if (e.target.id === "xfilter") { S.xFilter = e.target.value; const l = $("#xlist"); if (l) l.innerHTML = S.xList === "names" ? xNamesListHtml() : xListHtml(); return; }
   if (e.target.id !== "noteBox" || !S.noteVerse) return;
   const box = e.target, key = `note.${curId()}.${S.noteVerse}`;
   box.value.trim() ? store.set(key, box.value) : store.del(key);
@@ -1166,7 +1179,8 @@ function renderExtra() {
         <button class="round" data-xgo="${next ? `X-${b.id}.${next}` : ""}" ${next ? "" : "disabled"} aria-label="Next chapter"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
       </div></div>
     <div class="xbanner"><strong>Extra-biblical reading.</strong> Not part of the Bible; included as historical and background reading, kept separate from Scripture.
-      <span class="xabout">${esc(b.about)}</span></div>${xLinksBox(b.id, ch.chapter)}`;
+      <span class="xabout">${esc(b.about)}</span>
+      <span class="xtools"><button type="button" class="chip" data-xlistopen="names">People and places</button><button type="button" class="chip" data-xlistopen="words">Word index</button></span></div>${xLinksBox(b.id, ch.chapter)}`;
   if (!cols.length) h += `<p class="empty">Choose a text above to read.</p>`;
   else {
     h += `<div class="par" style="grid-template-columns:40px ${cols.map(t => t.id === "GRC" ? "minmax(0,1.1fr)" : "minmax(0,1fr)").join(" ")}">
@@ -1239,9 +1253,86 @@ function xRefLinks(bookId, refs, cur) {
     return `<a data-xjump="${id}:${v}" class="${id === S.xcur && cur === v ? "cur" : ""}" title="${esc(txt)}">${c}:${v}</a>`;
   }).join("")}</div></div>`).join("");
 }
+/* People and places of the extra-biblical books (built by scripts/build_xnames.py). Each name: [kind, refs,
+   note, Bible ids, same]; `same` is 1 when the Bible person or place is the same one, 0 when the Bible ids are
+   only namesakes. The links go one way: from these books to the Bible. */
+async function ensureXNames() {
+  if (!S.xNames) S.xNames = await getJSON("xnames.json").catch(() => ({ books: {}, bible: {}, kinds: {} }));
+  return S.xNames;
+}
+const XN_GROUPS = [["person", "People"], ["person+place", "People and places"], ["place", "Places"],
+  ["people", "Peoples and nations"], ["angel", "Angels and spirits"], ["other", "Other names"]];
+function xNameOf(bookId, word) {
+  const names = (S.xNames && S.xNames.books[bookId]) || {};
+  if (names[word]) return word;
+  const f = fold(word);
+  return Object.keys(names).find(n => fold(n) === f) || null;
+}
+function xNamesListHtml() {
+  const b = xBook(), names = (S.xNames.books[b.id]) || {};
+  const f = fold(S.xFilter.trim());
+  const all = Object.entries(names).filter(([n]) => !f || fold(n).startsWith(f));
+  if (!all.length) return `<p class="saved">No names begin with “${esc(S.xFilter)}” in ${esc(b.name)}.</p>`;
+  return XN_GROUPS.map(([k, label]) => {
+    const rows = all.filter(([, e]) => e[0] === k);
+    return rows.length ? `<div class="sec"><h2>${label} <span class="hint">${rows.length}</span></h2><div class="xlist">${rows.map(([n, e]) =>
+      `<button class="chip xchip" data-xname="${esc(n)}">${esc(n)} <small>${xRefs(e[1]).length}</small></button>`).join("")}</div></div>` : "";
+  }).join("");
+}
+function xBibleCards(e, name) {
+  const [kind, , note, ids, same] = e;
+  if (!ids || !ids.length || kind === "people") return "";
+  const B = S.xNames.bible;
+  const card = id => {
+    const r = B[id]; if (!r) return "";
+    const [lb, kd, brief, first] = r, [bk, c, v] = first.split(".");
+    const known = S.index.books.some(x => x.id === bk);
+    return `<div class="xbible"><div>${same && name && lb !== name ? `<strong>${esc(name)}</strong> <span class="saved">(${esc(lb)})</span>` : `<strong>${esc(lb)}</strong>`}${same ? "" : ` <span class="saved">${esc(S.xNames.kinds[kd] || kd)}</span>`}</div>
+      ${brief ? `<div class="xbrief">${esc(brief)}</div>` : ""}
+      ${known ? `<button class="xb" data-go="${bk}.${c}" data-goverse="${v}" title="Open ${esc(bookName(bk))} ${c}:${v} in the Bible">${esc(bookName(bk))} ${c}:${v}</button>` : ""}</div>`;
+  };
+  if (same) return `<div class="sec"><h2>In the Bible</h2>${ids.map(card).join("")}</div>`;
+  return `<div class="sec"><h2>Bible namesakes <span class="hint">${ids.length}${ids.length >= 12 ? "+" : ""}</span></h2>
+    <p class="saved" style="margin:0 0 8px">Bible ${kind === "place" ? "places" : "people"} with the same name. They are not necessarily the same ${kind === "place" ? "place" : "person"}.</p>
+    ${ids.slice(0, 6).map(card).join("")}${ids.length > 6 ? `<details class="xalso"><summary>${ids.length - 6} more</summary>${ids.slice(6).map(card).join("")}</details>` : ""}</div>`;
+}
+function xNameView(b, name) {
+  const e = S.xNames.books[b.id][name];
+  const refs = xRefs(e[1]);
+  const curV = (location.hash.match(/:(\d+)/) || [])[1];
+  let h = `<button class="btn ghost xback" data-xback>← People and places</button>
+    <div class="xword"><div class="xbig">${esc(name)}</div>
+      <div class="saved">${esc(S.xNames.kinds[e[0]] || e[0])} · in ${refs.length} verse${refs.length === 1 ? "" : "s"} of ${esc(b.name)}</div></div>`;
+  if (e[2]) h += `<p class="xnote-name">${esc(e[2])}</p>`;
+  h += xBibleCards(e, name);
+  h += `<div class="sec"><h2>In ${esc(b.name)} <span class="hint">${refs.length}</span></h2><div class="xrefs">${xRefLinks(b.id, refs, curV)}</div></div>`;
+  const also = S.xIndex.books.filter(x => x.id !== b.id && S.xNames.books[x.id] && S.xNames.books[x.id][name]);
+  if (also.length) h += `<div class="sec"><h2>Also in</h2>${also.map(x => {
+    const r = xRefs(S.xNames.books[x.id][name][1]);
+    return `<details class="xalso"><summary>${esc(x.name)} <small class="saved">${r.length}</small></summary>${xRefLinks(x.id, r, null)}</details>`;
+  }).join("")}</div>`;
+  return h;
+}
 async function xWordPanel() {
   const b = xBook();
   if (!b) return `<p class="empty">Open a book to use its word index.</p>`;
+  await ensureXNames();
+  const listSeg = `<div class="seg xlistseg" role="group" aria-label="Index">
+      <button class="chip" data-xlist="words" aria-pressed="${S.xList !== "names"}">Words</button>
+      <button class="chip" data-xlist="names" aria-pressed="${S.xList === "names"}">People and places</button></div>`;
+  if (S.xName && S.xNames.books[b.id] && S.xNames.books[b.id][S.xName]) {
+    await ensureXText();
+    return xNameView(b, S.xName) + `<p class="saved xnote">${esc(b.name)} is extra-biblical reading, not Scripture.</p>`;
+  }
+  if (S.xList === "names" && !S.xWord) {
+    return `<div class="xhead"><h2 style="margin:0;font:600 20px var(--font-read)">People and places · ${esc(b.name)}</h2>
+      <p class="empty" style="margin:6px 0 10px">Every name in this book and every verse it is in, with the Bible's people and places of the same name.</p>
+      ${listSeg}
+      <label class="sr-only" for="xfilter">Find a name</label>
+      <input id="xfilter" class="xfilter" type="search" autocomplete="off" placeholder="Find a name, e.g. ${b.id === "1En" ? "Uriel" : b.greek ? "Judas" : "Jacob"}" value="${esc(S.xFilter)}"></div>
+      <div class="xlist-names" id="xlist">${xNamesListHtml()}</div>
+      <p class="saved xnote">Bible people and places: STEPBible's TIPNR, CC BY 4.0. ${esc(b.name)} is extra-biblical reading, not Scripture.</p>`;
+  }
   const greekBooks = S.xIndex.books.filter(x => x.greek).map(x => x.id);
   await Promise.all([ensureXIdx(S.xIndex.books.map(x => x.id)), ensureXText()]);
   if (!S.lemmas) {
@@ -1252,6 +1343,7 @@ async function xWordPanel() {
   if (!S.xWord) {
     return `<div class="xhead"><h2 style="margin:0;font:600 20px var(--font-read)">Word index · ${esc(b.name)}</h2>
       <p class="empty" style="margin:6px 0 10px">Every word in this book and every verse it is in. Tap a word here or in the text.</p>
+      ${listSeg}
       ${b.greek ? `<div class="seg" role="group" aria-label="Index language">
         <button class="chip" data-xkind="en" aria-pressed="${S.xKind === "en"}">English</button>
         <button class="chip" data-xkind="grc" aria-pressed="${S.xKind === "grc"}">Greek</button></div>` : ""}
@@ -1265,6 +1357,12 @@ async function xWordPanel() {
   let h = `<button class="btn ghost xback" data-xback>← Word index</button>`;
   if (!entry) return h + `<p class="empty">“${esc(key)}” does not occur in ${esc(b.name)}.</p>`;
   const [disp, refStr] = entry, refs = xRefs(refStr);
+  const nm = kind === "en" && xNameOf(b.id, disp.replace(/['’]s$/, ""));
+  if (nm) {
+    const ne = S.xNames.books[b.id][nm];
+    h += `<button type="button" class="xnamebox" data-xname="${esc(nm)}"><span class="saved">${esc(S.xNames.kinds[ne[0]] || ne[0])}</span>
+      <strong>${esc(nm)}</strong>${ne[2] ? `<span>${esc(ne[2])}</span>` : ""}<em>People and places →</em></button>`;
+  }
   h += `<div class="xword"><div class="xbig" ${kind === "grc" ? 'lang="grc"' : ""}>${esc(disp)}</div>
     <div class="saved">${kind === "grc" ? "Greek word form" : "English word"} · in ${refs.length} verse${refs.length === 1 ? "" : "s"} of ${esc(b.name)}</div></div>`;
   if (kind === "grc") {
@@ -1325,6 +1423,120 @@ async function searchExtra(q) {
 /* ------------------------------------------------------------------ */
 /* Navigation                                                          */
 /* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ */
+/* Home: the menorah, a verse for today, this week's Torah portion     */
+/* ------------------------------------------------------------------ */
+// A verse for today: each day of the week reads one aliyah of the coming Shabbat's portion (Sunday the
+// first ... Shabbat the seventh); scripts/build_daily.py chose one verse in every aliyah of the annual cycle.
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Shabbat"];
+const inRng = (r, k) => k[0] === r[0] && (k[1] > r[1] || (k[1] === r[1] && k[2] >= r[2])) && (k[1] < r[3] || (k[1] === r[3] && k[3] <= r[4]));
+function dailyPick(keys, rng, n, weekRng) {
+  let hits = keys.filter(k => inRng(rng, k));
+  if (hits.length) return hits[0];
+  hits = keys.filter(k => inRng(weekRng, k));
+  if (hits.length) return hits[(n - 1) % hits.length];
+  return [rng[0], rng[1], rng[2], rng[2]];
+}
+let MENORAH = null;
+async function menorahSvg() {
+  if (MENORAH === null) MENORAH = await fetch("menorah.svg").then(r => (r.ok ? r.text() : "")).catch(() => "");
+  return MENORAH;
+}
+function thisWeek(P) {
+  const t = todayISO(), sched = P.schedule[S.sched];
+  const now = sched.find(([d]) => d >= t);
+  if (!now) return null;
+  const [date, name] = now, por = P.portions[name];
+  const week = S.cycle === "triennial" ? triWeek(P, date) : null;
+  const al = week ? week.a : por.aliyot;
+  return { date, name, por, week, special: specialOn(P, date),
+    range: [al[0].r[0], al[0].r[1], al[0].r[2], al.at(-1).r[3], al.at(-1).r[4]] };
+}
+async function dailyHtml() {
+  const keys = S.daily || (S.daily = await getJSON("daily.json").then(j => j.verses).catch(() => null));
+  let P;
+  try { P = await loadParsha(); } catch (e) { return ""; }
+  const w = keys && thisWeek(P);
+  if (!w) return "";
+  const n = new Date().getDay() + 1;                        // Sunday 1 ... Shabbat 7
+  const al = (w.week ? w.week.a : w.por.aliyot).map(a => a.r);
+  const rng = al[n - 1], own = al.filter(r => r[0] === al[0][0]);
+  const [b, c, v1, v2] = dailyPick(keys, rng, n, [al[0][0], al[0][1], al[0][2], own.at(-1)[3], own.at(-1)[4]]);
+  const id = `${b}.${c}`;
+  await loadChapter(id);
+  const ch = S.chapters.get(id), heb = isHeb(ch);
+  const vs = ch.verses.filter(v => v.v >= v1 && v.v <= v2);
+  const trs = S.index.translations.filter(t => (S.trs.length ? S.trs : ["BSB", "KJV"]).includes(t.id));
+  const ref = `${ch.bookName} ${c}:${v1}${v2 > v1 ? `–${v2}` : ""}`;
+  const orig = S.opts.orig ? `<div class="vd-orig ${ch.lang}" lang="${ch.lang}" dir="${heb ? "rtl" : "ltr"}">${vs.map(v =>
+    joinWords(v.words.filter(x => x.text !== "[ ]").map(x => [x, esc(showText(x, heb))]))).join(" ")}</div>` : "";
+  const tl = S.opts.translit ? vs.map(v => verseTranslit(v)).join("") : "";
+  const day = WEEKDAYS[n - 1];
+  return `<section class="hcard vd" aria-labelledby="vdRef">
+      <div class="hlabel">A verse for today · ${esc(day)}</div>
+      <h2 id="vdRef">${esc(ref)}</h2>
+      ${orig}${tl ? `<div class="vd-tl">${tl}</div>` : ""}
+      ${trs.map(t => `<p class="vd-tr"><span class="lab" title="${esc(t.name)}">${esc(t.id)}</span><span lang="${t.lang}">${esc(vs.map(v => v.tr[t.id] || "").join(" ").trim())}</span></p>`).join("")}
+      <p class="vd-from">From ${esc(day)}'s reading of Parashat ${esc(w.por.en)}: the ${ORD[n]} aliyah${w.week ? `, triennial year ${w.week.y}` : ""}, ${esc(fmtRange(rng))}.</p>
+      <div class="hactions"><button class="btn" data-readportion="${esc(w.name)}" data-date="${esc(w.date)}" data-part="a${n}">Read ${esc(day === "Shabbat" ? "today's" : `${day}'s`)} reading</button>
+        <button class="chip" data-go="${id}" data-goverse="${v1}">${esc(ch.bookName)} ${c}</button></div>
+    </section>`;
+}
+async function parshaHtml() {
+  let P;
+  try { P = await loadParsha(); } catch (e) { return ""; }
+  const w = thisWeek(P);
+  if (!w) return "";
+  const tri = w.week ? ` · triennial year ${w.week.y} of 3` : "";
+  return `<section class="hcard hp" aria-labelledby="hpName">
+      <div class="hp-head">
+        <div><div class="hlabel">This week's Torah portion · Shabbat ${esc((([y, m, d]) => new Date(y, m - 1, d).toLocaleDateString(undefined, { day: "numeric", month: "long" }))(w.date.split("-").map(Number)))}</div>
+          <h2 id="hpName">Parashat ${esc(w.por.en)}</h2></div>
+        <div class="phe" lang="he" dir="rtl">${esc(w.por.he)}</div>
+      </div>
+      <p class="prange"><strong>${esc(fmtRange(w.range))}</strong> <span class="saved">${S.sched === "israel" ? "Israel" : "Diaspora"}${tri}${w.special ? ` · ${esc(w.special.why || w.special.mwhy)}` : ""}</span></p>
+      <div class="hactions"><button class="btn" data-readportion="${esc(w.name)}" data-date="${esc(w.date)}">Read the portion</button>
+        <button class="chip" data-portion="${esc(w.name)}">Aliyot and haftarah</button></div>
+    </section>`;
+}
+function continueHtml() {
+  const last = store.get("last", null), xlast = store.get("xlast", null);
+  const label = id => { const [b, c] = id.split("."); return `${bookName(b)} ${c}`; };
+  const xlabel = id => { const [b, c] = id.slice(2).split("."); const xb = S.xIndex && S.xIndex.books.find(x => x.id === b); return xb ? `${xb.name} ${c}` : ""; };
+  const btns = [last && S.index.chapters.some(c => c.id === last)
+      ? `<button class="btn" data-go="${last}">Continue reading · ${esc(label(last))}</button>`
+      : `<button class="btn" data-go="${S.index.chapters[0].id}">Start reading · ${esc(label(S.index.chapters[0].id))}</button>`,
+    xlast && xlabel(xlast) ? `<button class="chip" data-xgo="${esc(xlast)}">Extra reading · ${esc(xlabel(xlast))}</button>` : ""];
+  return `<section class="hcard hc"><div class="hlabel">${last ? "Pick up where you left off" : "Begin"}</div>
+      <div class="hactions">${btns.join("")}</div></section>`;
+}
+async function showHome() {
+  S.mode = "home"; S.portion = null;
+  syncTopbar();
+  $("#readerInner").innerHTML = `<p class="empty">Loading…</p>`;
+  const [mark, vd, hp] = await Promise.all([menorahSvg(), dailyHtml(), parshaHtml()]);
+  if (S.mode !== "home") return;
+  $("#readerInner").innerHTML = `<div class="home">
+      <header class="home-head">${mark}
+        <h1>Aleftav <span lang="he" dir="rtl">אֵת</span></h1>
+        <p class="home-tag">The whole Bible in Hebrew, Aramaic and Greek, word by word, beside the English.</p>
+      </header>
+      ${vd}${hp}${continueHtml()}
+      <section class="hcard habout"><div class="hlabel">About Aleftav</div>
+        <p>Aleftav (אֵת) is named for <em>alef</em> and <em>tav</em>, the first and last letters of the Hebrew alphabet.
+        Read Genesis to Revelation in the original languages beside the BSB, KJV and YLT, with the transliteration and every word's meaning;
+        follow the weekly Torah portion; and study the extra-biblical books, kept apart from Scripture.
+        Free and open, with no tracking, made to honor God Almighty.</p>
+        <p class="hactions"><a class="chip" href="bible/">Every chapter, page by page</a><a class="chip" href="docs/">Documentation</a><a class="chip" href="https://github.com/EthicSyber/aleftav" target="_blank" rel="noopener">Source on GitHub</a><a class="chip" href="https://pypi.org/project/aleftav/" target="_blank" rel="noopener">Python package</a></p>
+      </section>
+      <div class="closing"><img src="favicon.svg" alt="" aria-hidden="true">
+        <q>Thy word is a lamp unto my feet, and a light unto my path.</q><cite>Psalm 119:105</cite></div>
+    </div>`;
+  $("#reader").scrollTop = 0;
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+}
+function renderHome() { if (S.mode === "home") showHome(); }
+
 async function go(id, verse, word) {
   if (id.startsWith("X-")) return goExtra(id, verse);
   S.mode = "bible";
@@ -1348,11 +1560,12 @@ async function jumpTo(ref, i) {
   await go(`${b}.${c}`, v ? +v : null, i || null);
 }
 function fromHash() {
+  if (!location.hash || location.hash === "#" || location.hash === "#home") return showHome();
   const pm = location.hash.match(/^#parsha(?:\/(.+))?$/);
   if (pm) return showParsha(pm[1] ? decodeURIComponent(pm[1]) : null);
   const m = location.hash.match(/^#((?:X-)?\w{3}\.\d+)(?::(\d+))?(?:\/(\d+))?$/);
   if (m) return go(m[1], m[2] ? +m[2] : null, m[3] ? +m[3] : null);
-  return go(store.get("last", S.index.chapters[0].id));
+  return showHome();
 }
 
 /* ------------------------------------------------------------------ */

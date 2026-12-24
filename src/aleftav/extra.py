@@ -238,3 +238,68 @@ def bible_links(book_name: str | None = None, chapter: int | None = None, verse:
     order = {b.id: n for n, b in enumerate(books())}
     out.sort(key=lambda x: (order.get(x.span[0], 99), x.span[1], x.span[2] or 0))
     return out
+
+
+# --------------------------------------------------------------------------- people and places
+@dataclass
+class BibleNamesake:
+    """A person or place in the Bible (from STEPBible's TIPNR, CC BY 4.0)."""
+    name: str                  # the Bible's main name for them, e.g. "Israel" for Jacob
+    kind: str                  # person | place | other
+    description: str
+    first: str                 # where they are first named, usable with aleftav.passage(): "Gen 25:26"
+    verses: int                # how many verses name them
+
+
+@dataclass
+class Name:
+    """A person, place, people or angel named in an extra-biblical book."""
+    name: str
+    book: str                  # book id, e.g. "1Ma"
+    kind: str                  # person | place | person+place | people | angel | other
+    kind_label: str            # "Person", "Place", "People or nation", "Angel or spirit" ...
+    refs: list[str]            # every verse it is in, usable with extra.passage(): ["1Ma 2:4", ...]
+    note: str                  # a description, where one has been written
+    bible: list[BibleNamesake]
+    same: bool                 # True: `bible` is this same person or place. False: only namesakes in the Bible
+
+
+@lru_cache(maxsize=1)
+def _xnames() -> dict:
+    import json
+    from pathlib import Path
+    with open(Path(__file__).resolve().parent / "web" / "xnames.json", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _name(bid: str, name: str, e: list) -> Name:
+    data = _xnames()
+    kind, refs = e[0], e[1].split()
+    note, ids, same = (e[2], e[3], bool(e[4])) if len(e) > 2 else ("", [], False)
+    bible = []
+    for i in ids:
+        r = data["bible"].get(i)
+        if r:
+            bk, c, v = r[3].split(".")
+            bible.append(BibleNamesake(r[0], r[1], r[2], f"{bk} {c}:{v}", r[4]))
+    return Name(name, bid, kind, data["kinds"].get(kind, kind), [f"{bid} {r}" for r in refs], note,
+                bible, same and bool(bible))
+
+
+def names(book_name: str, kind: str | None = None) -> list[Name]:
+    """Every person, place, people and angel named in a book, alphabetically. `kind` filters:
+    "person", "place", "people", "angel" or "other"."""
+    bid = _book(book_name).id
+    out = [_name(bid, n, e) for n, e in _xnames()["books"].get(bid, {}).items()]
+    return [n for n in out if kind is None or n.kind == kind or (kind in ("person", "place") and n.kind == "person+place")]
+
+
+def name(book_name: str, who: str) -> Name:
+    """One name in a book: extra.name("1Ma", "Judas"). Accents are optional ("Azazel" finds "Azâzêl")."""
+    import unicodedata
+    bid = _book(book_name).id
+    fold_ = lambda s: "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c)).lower()
+    for n, e in _xnames()["books"].get(bid, {}).items():
+        if fold_(n) == fold_(who):
+            return _name(bid, n, e)
+    raise KeyError(f"No one called {who!r} in {book(bid).name}")

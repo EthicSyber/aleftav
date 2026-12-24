@@ -75,6 +75,34 @@ def test_bible_links_one_way():
             assert aleftav.passage(ref), ref
 
 
+def test_verse_for_today():
+    import json
+    from pathlib import Path
+    assert len(json.loads((Path(aleftav.__file__).parent / "web" / "daily.json").read_text())["verses"]) == 378
+    t = parsha.today("2026-12-24")                       # a Thursday: the 5th aliyah of Vayechi
+    assert (t.weekday, t.aliyah, t.week.name, t.reading, t.verse) == ("Thursday", 5, "Vayechi", "Gen 49:19-26", "Gen 49:25")
+    assert parsha.today("2026-12-26").aliyah == 7         # Shabbat
+    assert parsha.verse_for_today("2026-12-20")[0].label == "Genesis 48:3"   # Sunday
+    if parsha.has_triennial():
+        t3 = parsha.today("2026-12-24", triennial_cycle=True)
+        assert t3.triennial_year == 2 and t3.verse.startswith("Gen 49")
+
+
+def test_people_and_places():
+    j = extra.name("1Ma", "Judas")
+    assert j.kind == "person" and not j.bible and "Maccabeus" in j.note     # never tied to Judas Iscariot
+    jer = extra.name("1Ma", "Jerusalem")
+    assert jer.same and jer.bible[0].name == "Jerusalem"
+    assert extra.name("1En", "azazel").name == "Azâzêl"                        # accents optional
+    assert extra.name("Jub", "Jacob").same
+    z = extra.name("1Ma", "Zacharias")
+    assert not z.same and len(z.bible) >= 2                                   # namesakes only
+    assert {"person", "place", "people"} <= {n.kind for n in extra.names("1Ma")}
+    for n in extra.names("4Ma"):
+        for b in n.bible:
+            assert aleftav.passage(b.first), b.first
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

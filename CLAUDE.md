@@ -27,6 +27,17 @@ messages, with no jokes about Scripture. Describe other traditions neutrally.
   - Don't add any other book without the maintainer's explicit approval.
   - Don't present these books as Scripture, and don't merge them into Bible results.
 - **Parsha:** the annual cycle and the triennial cycle (the Rabbinical Assembly's system, via Hebcal).
+- **People and places of the extra reading:** never claim two people are the same without evidence.
+  - One Bible person or place of a name: linked as the same.
+  - Several: listed as namesakes ("not necessarily the same").
+  - Maccabean figures who are not in the Bible are described by hand, with no namesakes (Judas Maccabeus is
+    never tied to Judas Iscariot).
+  - Edit `CURATED` in `scripts/build_xnames.py`, never the JSON.
+- **A verse for today** comes from today's aliyah of the week's portion: Sunday the 1st through Shabbat the
+  7th. It is not a "verse of the day" list. Edit the picks in `scripts/build_daily.py` (one per annual
+  aliyah, checked to lie inside it), never the JSON.
+- **Plain chapter pages** (`bible/<book>/<chapter>/`) are generated in the pages workflow, not kept in git.
+  Their canonical links and sitemap use `--site-url` (default `https://ethicsyber.github.io/aleftav/`).
 - **Connections between the extra reading and the Bible go one way only.** They are shown on extra-reading
   pages, pointing to Bible passages. Bible pages, Bible search and `aleftav.bible` never link to the
   extra-biblical books (the maintainer's decision).
@@ -74,6 +85,9 @@ node scripts/gen_parsha.mjs sources/hebcal/parsha_raw.json
 python3 scripts/build_extra.py               # parsha + extra reading -> data/
 python3 scripts/build_xindex.py              # extra-reading word index -> data/extra/idx/
 PYTHONPATH=src python3 scripts/build_xrefs.py # connections to the Bible -> src/aleftav/web/xrefs.json (checked)
+python3 scripts/build_xnames.py              # people and places -> src/aleftav/web/xnames.json (needs sources/stepbible/TIPNR.txt)
+python3 scripts/build_daily.py               # a verse for today -> src/aleftav/web/daily.json (one per aliyah, checked)
+python3 scripts/build_static.py _site        # plain chapter pages + sitemap (the pages workflow runs this)
 
 # release (full steps: docs/releasing.md)
 python3 scripts/stage_data.py                # data packages: copy data/ in, build, twine upload from the maintainer's Mac

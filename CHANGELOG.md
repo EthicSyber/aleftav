@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.1.7
+
+- **A home page**, under the animated menorah in a soft, slowly breathing light (still for anyone who asks
+  their device for reduced motion), with:
+  - **A verse for today, from the week's Torah portion.**
+    - Each day reads one aliyah of the coming Shabbat's portion: the first on Sunday through the seventh
+      on Shabbat, the traditional daily division.
+    - The card shows a verse from today's aliyah, in the Hebrew with the transliteration and the English,
+      with a button to read the whole aliyah.
+    - One verse for each of the 378 aliyot of the annual cycle, chosen by hand and checked
+      (`scripts/build_daily.py`). The triennial cycle uses those in its own reading.
+  - **This week's Torah portion**, following your Diaspora/Israel and annual/triennial choices.
+  - **Continue reading**, where you left off.
+  - **About Aleftav.**
+  - The Aleftav name in the top left opens it.
+  - `aleftav today`, and `parsha.today()` / `parsha.verse_for_today()` in Python.
+- **A plain page for every Bible chapter** (`bible/genesis/1/` and so on):
+  - The Hebrew or Greek, the transliteration, the KJV and the BSB, with a link into the study reader.
+  - A sitemap, so search engines can find the site.
+  - The pages workflow builds them (`scripts/build_static.py`). They need no JavaScript and make no
+    outside requests.
+- **People and places of the extra-biblical books:** every person, place, people and angel each book
+  names, and every verse they are in.
+  - On the website: "People and places" beside the word index, and on each chapter.
+  - Elsewhere: `aleftav extra names` and `extra.names()` / `extra.name()`.
+  - **Matching to the Bible** (STEPBible's TIPNR, CC BY 4.0):
+    - Where the Bible has exactly one person or place of a name, it is linked.
+    - Otherwise the Bible's namesakes are listed, marked as not necessarily the same.
+    - The main figures of the Maccabees who are not in the Bible are described by hand, with no namesakes.
+  - Links go one way, from these books to the Bible.
+- **Fix:** in the transliteration, Hebrew words joined by a maqaf are now joined by a hyphen
+  (*bekhol-libekha*, not *bekhollibekha*).
+
 ## 0.1.6
 
 Needs the `aleftav-parsha` 2026.12.1 data.

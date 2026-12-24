@@ -59,6 +59,7 @@ aleftav read "Gen 1:1" --original --translit
 ## Quick tour
 
 ```bash
+aleftav today                                 # a verse for today from the week's Torah portion
 aleftav serve                                 # open the website in your browser
 aleftav read "John 1:1-5" -o -t               # Greek, transliteration, English
 aleftav words "Gen 1:1"                       # each Hebrew word: sound, meaning, Strong's number
@@ -66,6 +67,7 @@ aleftav word chesed                           # what a word means, and how often
 aleftav search '"living water"'               # find a phrase
 aleftav parsha                                # this week's Torah portion
 aleftav extra index 1Ma Judas                 # every verse in 1 Maccabees that mentions Judas
+aleftav extra names 1Ma Judas                 # who Judas is, and every verse he is in
 aleftav sources                               # where the texts come from
 ```
 
@@ -296,6 +298,37 @@ which takes Hebrew, Greek, transliterations and Strong's numbers.
 
 ---
 
+## `aleftav today`: a verse for today
+
+Each day of the week reads one aliyah of the coming Shabbat's portion: the first on Sunday, the second on
+Monday, through the seventh on Shabbat. `aleftav today` shows a verse from today's aliyah, chosen by hand
+for that reading, the same one the website's home page shows. Then it shows this week's portion.
+
+```bash
+aleftav today [--date YYYY-MM-DD] [-o] [-t] [--tr KJV] [--israel] [--triennial]
+```
+
+```bash
+$ aleftav today -t --date 2026-12-24
+A verse for today · Genesis 49:25
+    me-'El 'avikha veya'zereka ve'et Shadai vivarekheka birkhot shamayim me'al birkhot tehom
+    rovetzet tachat birkhot shadayim varacham
+    by the God of your father who helps you, and by the Almighty who blesses you, with
+    blessings of the heavens above, with blessings of the depths below, with blessings of
+    the breasts and womb.
+    From Thursday's reading of Vayechi: the 5th aliyah, Gen 49:19-26
+
+This week's Torah portion · Vayechi  וַיְחִי  · Shabbat 2026-12-26
+    Genesis 47:28-50:26
+    aleftav parsha for the aliyot and haftarah
+```
+
+`-o` adds the Hebrew or Greek, `-t` the transliteration, and `--tr` chooses the translations (as in
+`aleftav read`). `--israel` uses the Israel schedule, and `--triennial` takes today's aliyah from the
+triennial reading.
+
+---
+
 ## `aleftav parsha`: the weekly Torah portion
 
 ```bash
@@ -426,6 +459,33 @@ Leave out the word to see a book's most frequent words. Add `--greek` for the Gr
 ```bash
 aleftav extra index 1En
 aleftav extra index 4Ma --greek
+```
+
+### `extra names`: people and places
+
+Every person, place, people and angel named in a book, and every verse they are in:
+
+```bash
+$ aleftav extra names 1Ma Judas
+Judas  · Person · in 88 verses of 1 Maccabees
+    Judas Maccabeus, the third son of Mattathias, who led the revolt against Antiochus IV. Not in
+    the Bible.
+    2:4, 2:66, 3:1, ...
+```
+
+Without a name, it lists them all by kind. Where a name is also in the Bible, the Bible's person or place
+is shown from STEPBible's index of proper names: one when the Bible has exactly one of that name (or when
+it has been checked by hand), otherwise the Bible's namesakes, which are **not necessarily the same
+person**. The main figures of the Maccabees who are not in the Bible (Judas, Lysias, Nicanor ...) are
+described, with no namesakes, so they are never confused with people of the same name in the New
+Testament.
+
+```bash
+$ aleftav extra names 1Ma Zacharias
+Zacharias  · Person · in 2 verses of 1 Maccabees
+  Bible namesakes (not necessarily the same):
+    Zechariah (Luk 1:5): Priest, father of John the Baptist
+    ...
 ```
 
 ### `extra links`: connections to the Bible

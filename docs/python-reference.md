@@ -428,6 +428,28 @@ Every Shabbat from 2025 to 2036. `parsha.has_triennial()` says whether the insta
 | `haftarah`, `haftarah_why` | The haftarah; when empty, read the portion's usual one (`portion.haftarah`) |
 | `refs()` | The aliyot, ready for `aleftav.passage()` |
 
+### A verse for today
+
+Each day of the week reads one aliyah of the coming Shabbat's portion: Sunday the first through Shabbat the
+seventh. One verse has been chosen in every aliyah of the annual cycle (`scripts/build_daily.py`).
+
+#### `parsha.today(date=None, israel=False, triennial_cycle=False) -> Today | None`
+
+```python
+>>> t = parsha.today("2026-12-24")
+>>> t.weekday, t.aliyah, t.week.name, t.reading, t.verse
+('Thursday', 5, 'Vayechi', 'Gen 49:19-26', 'Gen 49:25')
+```
+
+`Today` has `date`, `weekday` ("Sunday" … "Shabbat"), `aliyah` (1–7), `week` (the coming Shabbat's `Week`),
+`reading` (today's aliyah), `verse` (both usable with `aleftav.passage()`) and `triennial_year`. With
+`triennial_cycle=True`, today's aliyah comes from the triennial reading, and the verse is one of the chosen
+verses inside it (or inside that week's reading).
+
+#### `parsha.verse_for_today(date=None, israel=False, triennial_cycle=False) -> list[Verse]`
+
+The verse itself, as `Verse` objects.
+
 ### `class Portion`
 
 | Field / method | Meaning |
@@ -574,6 +596,40 @@ links go one way: from the extra reading to the Bible. Nothing in the Bible func
 | `bible` | Bible references, usable with `aleftav.passage()` |
 | `note` | A short explanation |
 | `span` | `(book id, chapter1, verse1, chapter2, verse2)`; the verses are `None` for whole chapters |
+
+### People and places
+
+#### `extra.names(book, kind=None) -> list[Name]`
+
+Every person, place, people and angel named in a book, alphabetically. `kind` filters: `"person"`,
+`"place"`, `"people"`, `"angel"` or `"other"`.
+
+#### `extra.name(book, name) -> Name`
+
+```python
+>>> n = extra.name("1Ma", "Judas")
+>>> n.kind_label, len(n.refs), n.note[:40]
+('Person', 88, 'Judas Maccabeus, the third son of Mattath')
+>>> j = extra.name("Jub", "Jacob")
+>>> j.same, j.bible[0].description
+(True, 'Patriarch, son of Isaac, father of twelve tribes')
+```
+
+Accents are optional: `extra.name("1En", "Azazel")` finds Charles's *Azâzêl*.
+
+`class Name` fields:
+
+| Field | Meaning |
+|---|---|
+| `name`, `book` | The name as the text spells it, and the book id |
+| `kind`, `kind_label` | `person`, `place`, `person+place`, `people`, `angel` or `other`, and how it reads |
+| `refs` | Every verse it is in, usable with `extra.passage()` |
+| `note` | A description, where one has been written |
+| `bible` | `BibleNamesake` entries: `name`, `kind`, `description`, `first` (usable with `aleftav.passage()`), `verses` |
+| `same` | `True` when `bible` is this same person or place; `False` when they are only namesakes in the Bible |
+
+Bible people and places come from STEPBible's TIPNR (CC BY 4.0). The index is built by
+`scripts/build_xnames.py`.
 
 ### `extra.attribution() -> list[dict]`
 

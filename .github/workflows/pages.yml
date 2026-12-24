@@ -13,7 +13,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["src/aleftav/web/**", "docs/**", "mkdocs.yml", "mkdocs_overrides/**", "NOTICE.md", "CHANGELOG.md", ".github/workflows/pages.yml"]
+    paths: ["src/aleftav/web/**", "scripts/build_static.py", "docs/**", "mkdocs.yml", "mkdocs_overrides/**", "NOTICE.md", "CHANGELOG.md", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -49,6 +49,9 @@ jobs:
           cp "$parsha"/parsha.json _site/data/
           cp -r "$extra"/extra _site/data/
           touch _site/.nojekyll
+
+      - name: Build the plain chapter pages (for search engines) and the sitemap
+        run: ALEFTAV_DATA=_site/data PYTHONPATH=src python scripts/build_static.py _site
 
       - name: Build the documentation website into docs/
         run: |

@@ -1,0 +1,49 @@
+/* The plain chapter pages (bible/<book>/<chapter>/), built by scripts/build_static.py. They use the
+   Sanctuary colours and fonts from styles.css, but scroll like an ordinary page. */
+html, body.plain { height: auto; }
+body.plain { min-height: 100vh; }
+.plain-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px;
+  border-bottom: 1px solid var(--gold-line); background: var(--surface); position: sticky; top: 0; z-index: 2; }
+.plain-top nav { display: flex; gap: 18px; }
+.plain-top nav a { color: var(--ink-2); text-decoration: none; font-weight: 500; }
+.plain-top nav a:hover { color: var(--accent); }
+.brand-mark { margin-right: 8px; }
+.plain-main { max-width: 1180px; margin: 0 auto; padding: 24px 24px 40px; }
+.plain-main h1 { font: 600 34px/1.2 var(--font-read); margin: 8px 0 6px; }
+.plain-main h2 { font: 600 22px/1.3 var(--font-read); margin: 34px 0 10px; color: var(--gold); }
+.plain-main h3 { font: 600 16px/1.3 var(--font-read); margin: 0 0 4px; }
+.plain-main a { color: var(--accent); }
+.crumbs { font-size: 13px; color: var(--quiet); }
+.crumbs a { text-decoration: none; }
+.sub { color: var(--ink-2); font: 16px/1.55 var(--font-read); margin: 0 0 14px; max-width: 760px; }
+.open { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 22px; color: var(--quiet); font-size: 13px; }
+.open .btn { display: inline-flex; align-items: center; text-decoration: none; color: #fff; }
+:root[data-theme="dark"] .open .btn { color: #15171C; }
+.pv-head, .pv { display: grid; grid-template-columns: 44px minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.pv-head { font: 600 11px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--gold);
+  border-bottom: 1px solid var(--gold-line); padding-bottom: 8px; }
+.pv { padding: 14px 0; border-bottom: 1px solid var(--line-2); font: var(--read-size)/1.6 var(--font-read); }
+.pv:target { background: var(--gold-soft); }
+.pv-n a { font: 600 13px var(--font-ui); color: var(--gold); text-decoration: none; }
+.pv-o p { margin: 0; }
+.pv-o .hbo { font: calc(var(--read-size) * 1.35)/1.75 var(--font-heb); text-align: right; }
+.pv-o .grc { font: calc(var(--read-size) * 1.1)/1.6 var(--font-grk); }
+.pv-lab { display: none; font: 600 11px var(--font-ui); color: var(--quiet); margin-right: 8px; }
+.pager { display: flex; justify-content: space-between; margin: 28px 0 0; font-weight: 600; }
+.pager a { text-decoration: none; }
+.pager a[rel="prev"]::before { content: "← "; }
+.pager a[rel="next"]::after { content: " →"; }
+.bk { margin: 0 0 14px; }
+.bk p { margin: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.bk p a { min-width: 34px; padding: 3px 0; text-align: center; border: 1px solid var(--line); border-radius: 8px;
+  text-decoration: none; font-size: 13px; color: var(--ink-2); }
+.bk p a:hover { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 860px) {
+  .pv-head { display: none; }
+  .pv { grid-template-columns: 32px minmax(0, 1fr); gap: 4px 10px; }
+  .pv-t { grid-column: 2; }
+  .pv-lab { display: inline; }
+  .plain-top { padding: 10px 14px; }
+  .plain-top nav { gap: 12px; font-size: 14px; }
+  .plain-main { padding: 18px 16px 32px; }
+}

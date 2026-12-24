@@ -162,3 +162,71 @@ def triennial(date: _dt.date | str | None = None, israel: bool = False) -> Trien
 
 def attribution() -> dict:
     return dict(_p().get("attribution", {}))
+
+
+# --------------------------------------------------------------------------- a verse for today
+# Each day of the week reads one aliyah of the coming Shabbat's portion: the first on Sunday, the second on
+# Monday ... the seventh on Shabbat. scripts/build_daily.py chose one verse for every aliyah of the annual
+# cycle; the verse for today is the one in today's aliyah.
+WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Shabbat"]
+
+
+@dataclass
+class Today:
+    date: str                  # today, "YYYY-MM-DD"
+    weekday: str               # "Sunday" ... "Shabbat"
+    aliyah: int                # 1-7: today's aliyah of the week's portion
+    week: Week                 # the coming Shabbat and its portion
+    reading: str               # today's aliyah, usable with aleftav.passage(): "Gen 49:19-26"
+    verse: str                 # the verse for today, usable with aleftav.passage(): "Gen 49:25"
+    triennial_year: int | None = None   # 1-3 when following the triennial cycle
+
+
+@lru_cache(maxsize=1)
+def _daily() -> list:
+    import json
+    from pathlib import Path
+    with open(Path(__file__).resolve().parent / "web" / "daily.json", encoding="utf-8") as f:
+        return json.load(f)["verses"]
+
+
+def _pick(rng: list, n: int, week_rng: list | None = None) -> list:
+    """The chosen verse inside `rng` [book, c1, v1, c2, v2]; else one of those inside the week's reading;
+    else the first verse of `rng`."""
+    def inside(r, k):
+        return k[0] == r[0] and (r[1], r[2]) <= (k[1], k[2]) and (k[1], k[3]) <= (r[3], r[4])
+    hits = [k for k in _daily() if inside(rng, k)]
+    if hits:
+        return hits[0]
+    if week_rng:
+        hits = [k for k in _daily() if inside(week_rng, k)]
+        if hits:
+            return hits[(n - 1) % len(hits)]
+    return [rng[0], rng[1], rng[2], rng[2]]
+
+
+def today(date: _dt.date | str | None = None, israel: bool = False, triennial_cycle: bool = False) -> Today | None:
+    """Today's aliyah of the week's portion and the verse for today. With triennial_cycle=True, from the
+    triennial reading (needs aleftav-parsha 2026.12.1)."""
+    d = _dt.date.fromisoformat(_when(date))
+    n = (d.weekday() + 1) % 7 + 1                       # Sunday 1 ... Shabbat 7
+    wk = this_week(d, israel)
+    if not wk:
+        return None
+    rows = None
+    if triennial_cycle and has_triennial():
+        rows = next((r for r in _p()["triennial"]["israel" if israel else "diaspora"] if r["d"] == wk.date), None)
+    al = [a["r"] for a in (rows["a"] if rows else _p()["portions"][wk.name]["aliyot"])]
+    rng = al[n - 1]
+    own = [r for r in al if r[0] == al[0][0]]           # (a special reading from another book doesn't count)
+    week_rng = [al[0][0], al[0][1], al[0][2], own[-1][3], own[-1][4]]
+    b, c, v1, v2 = _pick(rng, n, week_rng)
+    return Today(d.isoformat(), WEEKDAYS[n - 1], n, wk, _ref(rng),
+                 f"{b} {c}:{v1}" + (f"-{v2}" if v2 != v1 else ""), rows["y"] if rows else None)
+
+
+def verse_for_today(date: _dt.date | str | None = None, israel: bool = False, triennial_cycle: bool = False) -> list:
+    """The verse for today (one to three verses) as aleftav Verse objects, from today's aliyah."""
+    from . import bible
+    t = today(date, israel, triennial_cycle)
+    return bible.passage(t.verse) if t else []

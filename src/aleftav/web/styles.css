@@ -515,3 +515,74 @@ body[data-mode="parsha"] .nav-reading { display: none; }
 .xb { font: 500 12.5px var(--font-ui); color: var(--accent-ink); background: var(--accent-soft); border: 1px solid transparent; border-radius: 12px; padding: 2px 9px; margin: 2px 2px 2px 0; cursor: pointer; }
 .xb:hover { border-color: var(--accent); }
 .xchips { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+
+/* ---------- Home: menorah, verse of the day, this week's Torah portion ---------- */
+body[data-mode="home"] .nav-reading, body[data-mode="home"] .panel { display: none; }
+.home { max-width: 760px; margin: 0 auto; padding-bottom: 12px; }
+.home-head { text-align: center; padding: 8px 0 18px; }
+.home-menorah { width: 168px; height: auto; display: block; margin: 0 auto 2px; }
+.home-head h1 { margin: 0; font: 600 40px/1.15 var(--font-read); letter-spacing: .01em; }
+.home-head h1 span { font-family: var(--font-heb); color: var(--gold); font-size: .72em; margin-left: .25em; }
+.home-tag { margin: 8px auto 0; max-width: 520px; color: var(--ink-2); font: 17px/1.55 var(--font-read); }
+.hcard { margin: 0 0 18px; padding: 22px 26px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.hcard h2 { margin: 4px 0 0; font: 600 26px/1.25 var(--font-read); }
+.hlabel { font: 600 11px var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.hactions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0 0; }
+a.chip { text-decoration: none; display: inline-flex; align-items: center; font-family: var(--font-ui); }
+.vd { border-color: var(--gold-line); box-shadow: var(--shadow); }
+.vd .hlabel { color: var(--gold); }
+.vd-orig { margin: 14px 0 0; font-size: calc(var(--read-size) * 1.45); line-height: 1.7; }
+.vd-orig.hbo { font-family: var(--font-heb); text-align: right; }
+.vd-orig.grc { font-family: var(--font-grk); }
+.vd-tl .tlline { margin-top: 6px; }
+.vd-tr { margin: 12px 0 0; font: var(--read-size)/1.6 var(--font-read); display: grid; grid-template-columns: 42px 1fr; gap: 6px; }
+.vd-tr .lab { font: 600 11px/2.3 var(--font-ui); color: var(--quiet); letter-spacing: .04em; }
+.hp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.hp .prange { margin: 10px 0 0; }
+.habout p { margin: 10px 0 0; color: var(--ink-2); font: 16px/1.65 var(--font-read); }
+@media (max-width: 600px) {
+  .hcard { padding: 18px 18px; }
+  .home-menorah { width: 132px; }
+  .home-head h1 { font-size: 32px; }
+  .hcard h2 { font-size: 22px; }
+}
+
+/* ---------- People and places of the extra-biblical books ---------- */
+.xlistseg { margin: 0 0 10px; display: flex; gap: 6px; }
+.xtools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.xnote-name { margin: 10px 0 0; font: 15px/1.6 var(--font-read); color: var(--ink-2); }
+.xbible { margin: 0 0 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.xbible .xbrief { margin: 4px 0 6px; font: 14px/1.5 var(--font-read); color: var(--ink-2); }
+.xnamebox { display: grid; gap: 2px; width: 100%; text-align: left; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--surface-2); color: var(--ink); cursor: pointer; font: inherit; }
+.xnamebox strong { font: 600 16px var(--font-read); }
+.xnamebox span:not(.saved) { font: 14px/1.5 var(--font-read); color: var(--ink-2); }
+.xnamebox em { font-style: normal; font-size: 12px; color: var(--accent); }
+.xnamebox:hover { border-color: var(--accent); }
+
+/* ---------- Home: a soft holy light behind the menorah ----------
+   A warm glow that slowly breathes, and faint rays turning very slowly. CSS only (transform and opacity),
+   behind everything, and still for anyone who asks for reduced motion. */
+:root { --glow: rgba(214, 168, 72, .30); --glow-2: rgba(240, 214, 150, .16); --ray: rgba(201, 160, 69, .085); }
+:root[data-theme="dark"] { --glow: rgba(233, 201, 119, .20); --glow-2: rgba(166, 187, 238, .07); --ray: rgba(233, 201, 119, .06); }
+:root[data-theme="sepia"] { --glow: rgba(196, 146, 52, .26); --glow-2: rgba(240, 214, 150, .14); --ray: rgba(170, 125, 40, .08); }
+.home { position: relative; isolation: isolate; }
+.home::before, .home::after { content: ""; position: absolute; left: 50%; pointer-events: none; z-index: -1; }
+.home::before {
+  top: -60px; width: min(980px, 150%); height: 640px; transform: translateX(-50%);
+  background: radial-gradient(ellipse 50% 46% at 50% 26%, var(--glow) 0%, var(--glow-2) 42%, transparent 72%);
+  animation: holy-breathe 9s ease-in-out infinite;
+}
+.home::after {
+  top: -340px; width: 1100px; height: 1100px; margin-left: -550px;
+  background: repeating-conic-gradient(from 0deg, var(--ray) 0deg 3deg, transparent 3deg 15deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0, rgba(0, 0, 0, .55) 22%, transparent 46%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 0, rgba(0, 0, 0, .55) 22%, transparent 46%);
+  animation: holy-turn 160s linear infinite, holy-rays 11s ease-in-out infinite;
+}
+@keyframes holy-breathe { 0%, 100% { opacity: .78; transform: translateX(-50%) scale(1); } 50% { opacity: 1; transform: translateX(-50%) scale(1.05); } }
+@keyframes holy-turn { to { transform: rotate(360deg); } }
+@keyframes holy-rays { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .home::before, .home::after { animation: none; } }
+.reader { overflow-x: hidden; }
+.vd-from { margin: 12px 0 0; font-size: 13px; color: var(--quiet); }

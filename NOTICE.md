@@ -24,13 +24,16 @@ Bundled in `src/aleftav/web/fonts`, each with its license file:
 | What | From | License |
 |---|---|---|
 | Hebrew and Aramaic Old Testament with word-by-word tagging (TAHOT), Greek New Testament with tagging (TAGNT), Hebrew and Greek lexicons (TBESH, TBESG), morphology codes (TEHMC, TEGMC) | STEPBible.org, based on work at Tyndale House, Cambridge. https://github.com/STEPBible/STEPBible-Data | CC BY 4.0. https://creativecommons.org/licenses/by/4.0/ |
+| The Bible's people and places (TIPNR: Translators Individualised Proper Names with all References), used in the people and places index of the extra-biblical books (`src/aleftav/web/xnames.json`, in the `aleftav` package) | STEPBible.org, based on work at Tyndale House, Cambridge. https://github.com/STEPBible/STEPBible-Data | CC BY 4.0. https://creativecommons.org/licenses/by/4.0/ |
 | Berean Standard Bible (BSB) | Berean Bible / Bible Hub, via scrollmapper/bible_databases | Public domain (dedicated April 2023) |
 | King James Version (KJV) | via scrollmapper/bible_databases | Public domain (outside the UK, where it is under Crown patent) |
 | Young's Literal Translation (1898) | via scrollmapper/bible_databases | Public domain |
 
 Changes to the STEPBible data: converted to JSON, split into files by chapter and by Strong's number,
 verse numbers aligned to English numbering (Hebrew numbering kept alongside), and a concordance,
-word-form index and lemma index derived from it. The STEPBible lexicons are themselves built on
+word-form index and lemma index derived from it. From TIPNR, only each person's or place's name, short
+description, first reference and number of references are used, matched to the names in the
+extra-biblical books (some descriptions are written by hand for Aleftav). The STEPBible lexicons are themselves built on
 public-domain works (Brown-Driver-Briggs, Abbott-Smith) with STEPBible's additions.
 
 Credit line to show: *Hebrew, Aramaic and Greek data: STEPBible.org, based on work at Tyndale House

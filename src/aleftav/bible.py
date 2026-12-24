@@ -211,8 +211,8 @@ class Verse:
         ws = [w for w in self.words if w.translit and w.text != "[ ]"]
         out = ""
         for n, w in enumerate(ws):
-            if n and not ws[n - 1].text.endswith("־"):
-                out += " "
+            if n:                                   # words joined by a maqaf (־) are read as one: bekhol-libekha
+                out += " " if not ws[n - 1].text.endswith("־") else "" if out.endswith("-") else "-"
             out += w.reading
         return out
 

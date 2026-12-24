@@ -173,6 +173,29 @@ def favicon():
 """
 
 
+def home_mark():
+    """The menorah alone, for the website's home page. It is inlined into the page, so its gold follows the
+    site's theme (Day, Parchment, Night) through CSS variables; ids are prefixed so they can't clash."""
+    t = dict(gold="var(--gold-2, #A87A22)", gold2="var(--gold-2, #D2A84A)")
+    d = defs(dict(THEMES["light"], **t))
+    d = d.replace('stop-color="var(--gold-2, #D2A84A)"', 'style="stop-color:var(--gold-2, #D2A84A)"', 1)
+    d = d.replace('stop-color="var(--gold-2, #A87A22)"', 'style="stop-color:var(--gold, #A87A22)"', 1)
+    body = menorah(animate=True)
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 40 320 320" class="home-menorah" role="img" aria-label="A seven-branched menorah">
+  {d}
+  {STYLE}
+  {body}
+</svg>
+"""
+    for i in ("gold", "flame", "glow"):
+        svg = svg.replace(f'id="{i}"', f'id="hm-{i}"').replace(f"url(#{i})", f"url(#hm-{i})")
+    # inlined <style> applies to the whole page, so scope the animation classes and keyframes too
+    for c in ("draw", "fade", "rise", "flame", "light", "flicker"):
+        svg = re.sub(rf'(?<=[ ."]){c}(?=[ "{{,])', f"hm-{c}", svg)
+    svg = svg.replace("* { animation: none !important; }", ".home-menorah * { animation: none !important; }")
+    return svg
+
+
 def tidy(svg):
     return re.sub(r"(\d+\.\d)\d+", r"\1", svg)
 
@@ -185,4 +208,5 @@ if __name__ == "__main__":
         open(os.path.join(out, f"logo-{th}.svg"), "w").write(tidy(logo(th)))
         open(os.path.join(out, f"banner-{th}.svg"), "w").write(tidy(banner(th)))
     open(fav, "w").write(tidy(favicon()))
+    open(os.path.join(ROOT, "src", "aleftav", "web", "menorah.svg"), "w").write(tidy(home_mark()))
     print("wrote assets/logo-*.svg, assets/banner-*.svg, src/aleftav/web/favicon.svg")
