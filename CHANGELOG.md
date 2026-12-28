@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.1.10
+
+- **The Psalms for today**, on the home page and in `aleftav today`.
+  - The whole book of Psalms is read each Hebrew month, a portion a day, in the traditional division:
+    1–9 on the 1st … Psalm 119 over the 25th and 26th … 145–150 on the 30th. At the end of a 29-day month,
+    the 29th and 30th are read together.
+  - The card shows the Hebrew date and buttons for each psalm.
+  - In Python: `tehillim.today()` and `tehillim.hebrew_date()`. The Hebrew calendar arithmetic is checked
+    against the browser's Hebrew calendar for every day from 2000 to 2050.
+  - The Hebrew date here changes at midnight; the Hebrew day really begins at sunset.
+- **Plain pages for search engines, for the weekly portions and the extra reading:**
+  - `parsha/<portion>/` has the aliyot, maftir and haftarah, each linked to its Bible chapter, and the
+    Shabbat dates it is read, Diaspora and Israel.
+  - `extra/<book>/<chapter>/` has the English, the Greek of Maccabees, and the connections to the Bible.
+    Every page is labelled as extra-biblical reading, not Scripture.
+  - Both have index pages, and are in the sitemap.
+- **References like `II Kings 2`, `I Samuel 3` and `1st John 4`** now work in Python and the command line,
+  as they do in the website's search box.
+- **`assets/social-preview-onyx.png`:** a black-and-gold social preview, beside the Day one
+  (`assets/social-preview.png`).
+
 ## 0.1.9
 
 - **Each theme carries the verse behind its name.** In ⚙︎ Settings, under the theme buttons, with a link to

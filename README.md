@@ -55,6 +55,7 @@ God, who says: *"I am Alpha and Omega, the beginning and the end, the first and 
 
 | Feature | What you get |
 |---|---|
+| **Psalms for today** | The Psalms read today in the monthly cycle, by the Hebrew date, on the home page and in `aleftav today` |
 | **Home page** | Under the menorah in a soft light: a verse for today from today's reading of the week's Torah portion (Sunday the first aliyah through Shabbat the seventh), in the original with the transliteration and the English, and this week's portion |
 | **Original languages** | The Hebrew and Aramaic Old Testament (Leningrad Codex) and the Greek New Testament, every word tagged, from [STEPBible](https://www.stepbible.org/) |
 | **Transliteration on and off** | A line of English letters under every verse shows how the Hebrew or Greek sounds. Toggle it with one button or the `T` key |
@@ -65,7 +66,7 @@ God, who says: *"I am Alpha and Omega, the beginning and the end, the first and 
 | **Search** | English words or phrases, Hebrew or Greek (accents optional), transliterations (`ruach`, `logos`), Strong's numbers (`G3056`), or references (`Jn 3:16`) |
 | **Parsha** | This week's Torah portion in the annual or the triennial cycle, Diaspora or Israel, with the seven aliyot, maftir and haftarah (including special Sabbaths such as Rosh Chodesh), 2025–2036 |
 | **Extra-biblical reading** | 1 Enoch, Jubilees, Jasher and 1–4 Maccabees (with the Greek), clearly kept apart from Scripture, each with a full **word index**, a **people and places index**, and its **connections to the Bible** (where it quotes, retells or is quoted by Scripture) |
-| **Chapter pages** | A plain page for every chapter, with the original, the transliteration, the KJV and the BSB, so search engines can find it ([the Bible, page by page](https://ethicsyber.github.io/aleftav/bible/)) |
+| **Chapter pages** | A plain page for every chapter, with the original, the transliteration, the KJV and the BSB, so search engines can find it ([the Bible, page by page](https://ethicsyber.github.io/aleftav/bible/)); also every [weekly portion](https://ethicsyber.github.io/aleftav/parsha/) and the [extra reading](https://ethicsyber.github.io/aleftav/extra/) |
 | **Sanctuary themes** | Gold and tekhelet blue in five themes: Day, Parchment, Night, Tekhelet (white, blue and gold) and Onyx (black, white and gold), with a small menorah over each chapter; extra-biblical books are shown plainer, set apart from Scripture |
 | **Notes & highlights** | Saved in your browser and exportable |
 | **Your choice of interface** | Website, command line or Python, with light and dark themes on desktop and phone |

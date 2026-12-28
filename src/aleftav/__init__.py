@@ -13,23 +13,24 @@ Aleftav (אֵת, alef-tav) is named for the first and last letters of the Hebrew
     aleftav.concordance("G3056")                  # every place a word occurs
     aleftav.search("living water")                # search the translations
 
-    from aleftav import parsha, extra
+    from aleftav import parsha, extra, tehillim
     parsha.this_week()                            # this week's Torah portion
+    tehillim.today()                              # the Psalms for today, by the Hebrew date
     extra.occurrences("Judas", book="1Ma")        # extra-biblical reading word index (not Scripture)
 
 Run `aleftav serve` to open the website, or `aleftav --help` for the command line.
 """
-__version__ = "0.1.9"
+__version__ = "0.1.10"
 
 from .bible import (  # noqa: E402
     Book, Hit, Verse, Word, book, books, chapter, concordance, describe_grammar, fold, lexicon,
     lexicon_all, lookup, parse_ref, passage, ref_label, respect_text, respectful_reading, search, text, translations, verse,
 )
 from ._data import DataNotInstalled  # noqa: E402
-from . import parsha, extra  # noqa: E402,F401
+from . import parsha, extra, tehillim  # noqa: E402,F401
 
 __all__ = [
     "Book", "Hit", "Verse", "Word", "book", "books", "chapter", "concordance", "describe_grammar", "fold",
     "lexicon", "lexicon_all", "lookup", "parse_ref", "passage", "ref_label", "respect_text", "respectful_reading", "search", "text", "translations",
-    "verse", "parsha", "extra", "DataNotInstalled", "__version__",
+    "verse", "parsha", "extra", "tehillim", "DataNotInstalled", "__version__",
 ]

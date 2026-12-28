@@ -307,7 +307,8 @@ which takes Hebrew, Greek, transliterations and Strong's numbers.
 
 Each day of the week reads one aliyah of the coming Shabbat's portion: the first on Sunday, the second on
 Monday, through the seventh on Shabbat. `aleftav today` shows a verse from today's aliyah, chosen by hand
-for that reading, the same one the website's home page shows. Then it shows this week's portion.
+for that reading, the same one the website's home page shows. Then it shows the Psalms for today (the whole
+book is read each Hebrew month, a portion a day) and this week's portion.
 
 ```bash
 aleftav today [--date YYYY-MM-DD] [-o] [-t] [--tr KJV] [--israel] [--triennial]
@@ -322,6 +323,8 @@ A verse for today · Genesis 49:25
     blessings of the heavens above, with blessings of the depths below, with blessings of
     the breasts and womb.
     From Thursday's reading of Vayechi: the 5th aliyah, Gen 49:19-26
+
+Psalms for today · 14 Tevet 5787: Psalms 72–76
 
 This week's Torah portion · Vayechi  וַיְחִי  · Shabbat 2026-12-26
     Genesis 47:28-50:26

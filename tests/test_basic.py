@@ -88,6 +88,25 @@ def test_verse_for_today():
         assert t3.triennial_year == 2 and t3.verse.startswith("Gen 49")
 
 
+def test_psalms_for_today():
+    from aleftav import tehillim
+    assert tehillim.hebrew_date("2026-09-12").label == "1 Tishrei 5787"      # Rosh Hashanah
+    assert tehillim.hebrew_date("2026-04-02").label == "15 Nisan 5786"       # Passover
+    t = tehillim.today("2026-12-28")
+    assert (t.hebrew_date.label, t.label, t.refs) == ("18 Tevet 5787", "Psalms 88–89", ["Psa 88", "Psa 89"])
+    # every day of a year: the whole book, once a month, with a 29-day month reading the 29th and 30th together
+    import datetime as dt
+    d, seen = dt.date(2027, 1, 1), set()
+    while d.year == 2027:
+        t = tehillim.today(d)
+        assert t.refs and aleftav.passage(t.refs[0])
+        if t.hebrew_date.day == 29 and t.hebrew_date.days_in_month == 29:
+            assert t.days == [29, 30] and t.refs[-1] == "Psa 150"
+        seen.update(t.refs)
+        d += dt.timedelta(1)
+    assert len({r for r in seen if ":" not in r}) == 149                      # 149 whole psalms + 119 in two parts
+
+
 def test_people_and_places():
     j = extra.name("1Ma", "Judas")
     assert j.kind == "person" and not j.bible and "Maccabeus" in j.note     # never tied to Judas Iscariot

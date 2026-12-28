@@ -1610,6 +1610,45 @@ async function dailyHtml() {
         <button class="chip" data-go="${id}" data-goverse="${v1}">${esc(ch.bookName)} ${c}</button></div>
     </section>`;
 }
+/* The Psalms for today: the whole book is read each Hebrew month, a portion a day (the traditional division;
+   in a 29-day month the 29th reads the portions of the 29th and 30th). The Hebrew date is the browser's own
+   Hebrew calendar, changing at midnight. Same table as aleftav/tehillim.py. */
+const TEHILLIM = [null, [1, 9], [10, 17], [18, 22], [23, 28], [29, 34], [35, 38], [39, 43], [44, 48], [49, 54], [55, 59],
+  [60, 65], [66, 68], [69, 71], [72, 76], [77, 78], [79, 82], [83, 87], [88, 89], [90, 96], [97, 103], [104, 105],
+  [106, 107], [108, 112], [113, 118], [119, 119, 1, 96], [119, 119, 97, 176], [120, 134], [135, 139], [140, 144], [145, 150]];
+const HEB_MONTHS = { Tishri: "Tishrei", Heshvan: "Cheshvan" };
+function hebrewDay(d) {
+  try {
+    const f = new Intl.DateTimeFormat("en-u-ca-hebrew", { day: "numeric", month: "long", year: "numeric" });
+    const p = Object.fromEntries(f.formatToParts(d).map(x => [x.type, x.value]));
+    return { day: +p.day, month: HEB_MONTHS[p.month] || p.month, year: +p.year };
+  } catch (e) { return null; }
+}
+function psalmsHtml() {
+  const now = new Date(), h = hebrewDay(now);
+  if (!h || !h.day || !TEHILLIM[h.day]) return "";
+  const tomorrow = hebrewDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+  const days = h.day === 29 && tomorrow && tomorrow.day === 1 ? [29, 30] : [h.day];   // a 29-day month
+  const first = TEHILLIM[days[0]], last = TEHILLIM[days.at(-1)];
+  const ord = n => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
+  let title, btns;
+  if (first[0] === 119) {
+    title = `Psalm 119:${first[2]}–${first[3]}`;
+    btns = `<button class="btn" data-go="Psa.119" data-goverse="${first[2]}">Read Psalm 119:${first[2]}–${first[3]}</button>`;
+  } else {
+    const a = first[0], b = last[1];
+    title = a === b ? `Psalm ${a}` : `Psalms ${a}–${b}`;
+    const ns = Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    btns = `<button class="btn" data-go="Psa.${a}">Read Psalm ${a}</button>` +
+      ns.slice(1).map(n => `<button class="chip" data-go="Psa.${n}">${n}</button>`).join("");
+  }
+  return `<section class="hcard hps" aria-labelledby="hpsTitle">
+      <div class="hlabel">Psalms for today · ${esc(`${h.day} ${h.month} ${h.year}`)}</div>
+      <h2 id="hpsTitle">${esc(title)}</h2>
+      <p class="vd-from">The Psalms are read through every Hebrew month, a portion each day. Today is the ${ord(h.day)} of ${esc(h.month)}${days.length > 1 ? ", the last day of a 29-day month, so the portions of the 29th and 30th are read together" : ""}.</p>
+      <div class="hactions">${btns}</div>
+    </section>`;
+}
 async function parshaHtml() {
   let P;
   try { P = await loadParsha(); } catch (e) { return ""; }
@@ -1649,13 +1688,13 @@ async function showHome() {
         <h1>Aleftav <span lang="he" dir="rtl">אֵת</span></h1>
         <p class="home-tag">The whole Bible in Hebrew, Aramaic and Greek, word by word, beside the English.</p>
       </header>
-      ${vd}${hp}${continueHtml()}
+      ${vd}${psalmsHtml()}${hp}${continueHtml()}
       <section class="hcard habout"><div class="hlabel">About Aleftav</div>
         <p>Aleftav (אֵת) is named for <em>alef</em> and <em>tav</em>, the first and last letters of the Hebrew alphabet.
         Read Genesis to Revelation in the original languages beside the BSB, KJV and YLT, with the transliteration and every word's meaning;
         follow the weekly Torah portion; and study the extra-biblical books, kept apart from Scripture.
         Free and open, with no tracking, made to honor God Almighty.</p>
-        <p class="hactions"><a class="chip" href="bible/">Every chapter, page by page</a><a class="chip" href="docs/">Documentation</a><a class="chip" href="https://github.com/EthicSyber/aleftav" target="_blank" rel="noopener">Source on GitHub</a><a class="chip" href="https://pypi.org/project/aleftav/" target="_blank" rel="noopener">Python package</a></p>
+        <p class="hactions"><a class="chip" href="bible/">Every chapter, page by page</a><a class="chip" href="parsha/">The weekly portions</a><a class="chip" href="docs/">Documentation</a><a class="chip" href="https://github.com/EthicSyber/aleftav" target="_blank" rel="noopener">Source on GitHub</a><a class="chip" href="https://pypi.org/project/aleftav/" target="_blank" rel="noopener">Python package</a></p>
       </section>
       <div class="closing"><img src="favicon.svg" alt="" aria-hidden="true">
         <q>Thy word is a lamp unto my feet, and a light unto my path.</q><cite>Psalm 119:105</cite></div>

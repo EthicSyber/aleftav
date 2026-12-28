@@ -47,3 +47,25 @@ body.plain { min-height: 100vh; }
   .plain-top nav { gap: 12px; font-size: 14px; }
   .plain-main { padding: 18px 16px 32px; }
 }
+
+/* Extra-biblical reading pages: labelled as not Scripture, and plainer */
+.xnotice { margin: 4px 0 12px; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 10px; background: var(--surface-2);
+  color: var(--ink-2); font-size: 14px; max-width: 760px; }
+.pv-head.pv-x, .pv.pv-x { grid-template-columns: 44px repeat(auto-fit, minmax(0, 1fr)); }
+.xconn { margin: 0 0 18px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); max-width: 860px; }
+.xconn h2 { margin: 0 0 6px; font-size: 16px; }
+.xconn ul { margin: 0; padding-left: 18px; }
+.xconn li { margin: 6px 0; font-size: 15px; }
+.xconn li span { color: var(--quiet); font-size: 13px; }
+.bk .xabout { margin: 0 0 6px; font-size: 13px; color: var(--quiet); max-width: 760px; }
+/* Torah portion pages */
+.plain-main h1 .he { font-family: var(--font-heb); color: var(--gold); font-weight: 500; margin-left: .3em; }
+ol.aliyot, ul.aliyot { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; max-width: 520px; }
+.aliyot li { display: flex; gap: 12px; align-items: baseline; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.aliyot li span { min-width: 1.6em; font: 600 13px var(--font-ui); color: var(--gold); }
+.dates { color: var(--ink-2); max-width: 860px; }
+.plist { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.plist a { display: grid; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-decoration: none; color: var(--ink); }
+.plist a span { font-family: var(--font-heb); color: var(--gold); }
+.plist small { color: var(--quiet); }
+.plist a:hover { border-color: var(--accent); }

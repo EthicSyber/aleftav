@@ -247,8 +247,11 @@ def _aliases() -> dict[str, str]:
 
 
 def book(name: str) -> Book:
-    """A book by id, name or common abbreviation: "Gen", "Genesis", "1 Cor", "Ps"."""
-    tok = name.lower().replace(".", "").replace(" ", "")
+    """A book by id, name or common abbreviation: "Gen", "Genesis", "1 Cor", "Ps", "II Kings", "1st John"."""
+    low = re.sub(r"\s+", " ", name.lower().replace(".", " ")).strip()
+    low = re.sub(r"^(iii|3rd|third) (?=[a-z])", "3 ", re.sub(r"^(ii|2nd|second) (?=[a-z])", "2 ",
+                 re.sub(r"^(i|1st|first) (?=[a-z])", "1 ", low)))
+    tok = low.replace(" ", "")
     bid = _aliases().get(tok)
     if not bid and len(tok.lstrip("123")) >= 2:
         bid = next((b["id"] for b in _index()["books"] if b["name"].lower().replace(" ", "").startswith(tok)), None)

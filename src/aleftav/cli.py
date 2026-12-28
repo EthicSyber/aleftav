@@ -78,6 +78,10 @@ def cmd_today(a):
     ords = ["", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th"]
     _out(f"    From {t.weekday}'s reading of {p.name}: the {ords[t.aliyah]} aliyah{tri}, {t.reading}")
     _out()
+    from . import tehillim
+    ps = tehillim.today(a.date)
+    _out(f"Psalms for today · {ps.hebrew_date.label}: {ps.label}")
+    _out()
     label = sp and (sp.haftarah_why or sp.maftir_why)
     _out(f"This week's Torah portion · {p.name}  {p.hebrew}  · Shabbat {t.week.date}" + (f" · {label}" if label else ""))
     _out(f"    {p.summary}")

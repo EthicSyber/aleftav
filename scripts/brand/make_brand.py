@@ -4,7 +4,9 @@ look the same everywhere, including on GitHub where web fonts can't load inside 
   pip install fonttools brotli uharfbuzz
   python3 scripts/brand/make_brand.py          # writes assets/*.svg and src/aleftav/web/favicon.svg
 
-The social preview PNG (assets/social-preview.png) is a 1280x640 screenshot of banner("light", animate=False, h=640, social=True).
+The social preview PNGs are 1280x640 screenshots of banner(theme, animate=False, h=640, social=True):
+assets/social-preview.png ("light") and assets/social-preview-onyx.png ("onyx"). Upload one in the
+repository's Settings -> General -> Social preview.
 """
 import math
 import re
@@ -24,6 +26,8 @@ SANS = F + "inter-latin-500-normal.woff2"
 THEMES = {
     "light": dict(gold="#A87A22", gold2="#D2A84A", ink="#1F1B16", quiet="#6B6258", accent="#3F4A8A", bg="#FBF8F3"),
     "dark": dict(gold="#D9B25E", gold2="#F1D58C", ink="#ECE7DF", quiet="#A39C92", accent="#9DA8E8", bg="#15171C"),
+    # the website's Onyx theme: black, white and gold (used for assets/social-preview-onyx.png)
+    "onyx": dict(gold="#E2BE5A", gold2="#F1D58C", ink="#F7F5F0", quiet="#A29E95", accent="#F2F0EA", bg="#050505"),
 }
 
 

@@ -18,6 +18,7 @@ from aleftav import parsha, extra      # Torah portions; extra-biblical reading 
 - [Search](#search): `search`, `Hit`, `fold`
 - [Parsha: `aleftav.parsha`](#parsha-aleftavparsha)
 - [Extra-biblical reading: `aleftav.extra`](#extra-biblical-reading-aleftavextra)
+- [Psalms for today: `aleftav.tehillim`](#psalms-for-today-aleftavtehillim)
 - [Errors](#errors)
 - [Where the data comes from at run time](#where-the-data-comes-from-at-run-time)
 - [Recipes](#recipes)
@@ -56,7 +57,7 @@ Every function that takes a reference accepts the forms people usually write:
 |---|---|
 | `"John 3:16"`, `"Jn 3:16"`, `"jhn 3.16"` | one verse |
 | `"Ps 23"`, `"Psalm 23"` | a whole chapter |
-| `"1 Cor 13:4-7"` | a range of verses in one chapter |
+| `"1 Cor 13:4-7"`, `"I Corinthians 13:4-7"`, `"First Corinthians 13:4-7"` | a range of verses in one chapter |
 | `"Gen 1:31-2:3"` | a range across chapters |
 | `"Gen 1-3"` | several whole chapters |
 | `"Jude 5"`, `"Obadiah 3"` | one-chapter books: the number is the verse |
@@ -636,6 +637,26 @@ Bible people and places come from STEPBible's TIPNR (CC BY 4.0). The index is bu
 Credits and licenses for every extra-reading source.
 
 ---
+
+## Psalms for today: `aleftav.tehillim`
+
+The whole book of Psalms is read each Hebrew month, a portion a day, in the traditional division (the same
+in Ashkenazi and Sephardi prayer books): 1–9 on the 1st, 10–17 on the 2nd … Psalm 119 over the 25th and
+26th … 145–150 on the 30th. At the end of a 29-day month, the 29th and 30th are read together.
+
+```python
+>>> from aleftav import tehillim
+>>> t = tehillim.today("2026-12-28")
+>>> t.hebrew_date.label, t.label, t.refs
+('18 Tevet 5787', 'Psalms 88–89', ['Psa 88', 'Psa 89'])
+>>> tehillim.hebrew_date("2026-09-12").label
+'1 Tishrei 5787'
+```
+
+`tehillim.today(date=None)` returns `Psalms`: `hebrew_date`, `days` (`[18]`, or `[29, 30]`), `refs` (usable
+with `aleftav.passage()`) and `label`. `tehillim.hebrew_date(date=None)` returns `HebrewDate`: `year`,
+`month` (1 Nisan … 7 Tishrei … 12 Adar, 13 Adar II), `day`, `month_name`, `days_in_month` and `label`.
+The date changes at midnight; the Hebrew day really begins at sunset the evening before.
 
 ## Errors
 

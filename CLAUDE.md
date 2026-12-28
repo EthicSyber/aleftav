@@ -36,7 +36,10 @@ messages, with no jokes about Scripture. Describe other traditions neutrally.
 - **A verse for today** comes from today's aliyah of the week's portion: Sunday the 1st through Shabbat the
   7th. It is not a "verse of the day" list. Edit the picks in `scripts/build_daily.py` (one per annual
   aliyah, checked to lie inside it), never the JSON.
-- **Plain chapter pages** (`bible/<book>/<chapter>/`) are generated in the pages workflow, not kept in git.
+- **Plain chapter pages** (`bible/<book>/<chapter>/`, `parsha/<portion>/`, `extra/<book>/<chapter>/`) are
+  generated in the pages workflow, not kept in git. Extra pages always carry the "not Scripture" notice.
+- **Psalms for today** (`tehillim.py`, `TEHILLIM` in app.js): keep the two division tables identical. The
+  Python Hebrew calendar must match the browser's (`Intl` with `ca-hebrew`); the test covers known dates.
   Their canonical links and sitemap use `--site-url` (default `https://ethicsyber.github.io/aleftav/`).
 - **Connections between the extra reading and the Bible go one way only.** They are shown on extra-reading
   pages, pointing to Bible passages. Bible pages, Bible search and `aleftav.bible` never link to the
