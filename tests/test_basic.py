@@ -107,6 +107,21 @@ def test_psalms_for_today():
     assert len({r for r in seen if ":" not in r}) == 149                      # 149 whole psalms + 119 in two parts
 
 
+def test_names_of_god():
+    import json
+    from pathlib import Path
+    d = json.loads((Path(aleftav.__file__).parent / "web" / "godnames.json").read_text(encoding="utf-8"))
+    names = {n["name"]: n for n in d["names"]}
+    assert len(names) >= 40
+    assert names["YHWH"]["tl"] == "YHWH" and names["YHWH"]["count"][1] > 6000
+    import unicodedata
+    nfc = lambda t: unicodedata.normalize("NFC", t)
+    assert nfc(names["El Shaddai"]["orig"]) == nfc("אֵל שַׁדַּי")
+    for n in d["names"]:                                   # every verse exists
+        b, c, v = n["ref"]
+        assert aleftav.verse(f"{b} {c}:{v}")
+
+
 def test_people_and_places():
     j = extra.name("1Ma", "Judas")
     assert j.kind == "person" and not j.bible and "Maccabeus" in j.note     # never tied to Judas Iscariot

@@ -273,6 +273,39 @@ def build_parsha(out, base, page):
     return urls
 
 
+def build_names(out, base, page):
+    """The names and titles of God (src/aleftav/web/godnames.json) as a plain page: names-of-god/."""
+    import aleftav
+    p = os.path.join(ROOT, "src", "aleftav", "web", "godnames.json")
+    if not os.path.exists(p):
+        return []
+    data = json.load(open(p, encoding="utf-8"))
+    up = "../"
+    def vref(r):
+        b, c, v = r
+        return f'<a href="{up}bible/{slug(aleftav.book(b).name)}/{c}/#v{v}">{esc(aleftav.book(b).name)} {c}:{v}</a>'
+    secs = []
+    for g in data["groups"]:
+        cards = "".join(
+            f'<section class="gn"><h3>{esc(n["name"])} <small>{esc(n["means"])}</small></h3>'
+            f'<p class="{n["lang"]}" lang="{n["lang"]}" dir="{"rtl" if n["lang"] == "hbo" else "ltr"}">{esc(n["orig"])}</p>'
+            f'<p class="tlline">{esc(n["tl"])}</p>' + (f'<p>{esc(n["note"])}</p>' if n["note"] else "")
+            + f'<p class="refs">{", ".join(vref(r) for r in [n["ref"]] + n["more"])}</p></section>'
+            for n in data["names"] if n["g"] == g["id"])
+        secs.append(f'<h2>{esc(g["title"])}</h2><p class="sub">{esc(g["about"])}</p><div class="gn-list">{cards}</div>')
+    body = f"""<h1>The names of God</h1>
+<p class="sub">“O LORD our Lord, how excellent is thy name in all the earth!” (Psalm 8:1). The names and titles of God in
+Hebrew, Aramaic and Greek, with their meaning and the verses where they are found. The Name is written YHWH and read as Adonai.</p>
+<p class="open"><a class="btn" href="{up}#names">Open in the study reader</a></p>
+{"".join(secs)}"""
+    os.makedirs(os.path.join(out, "names-of-god"), exist_ok=True)
+    with open(os.path.join(out, "names-of-god", "index.html"), "w", encoding="utf-8") as f:
+        f.write(page("The names of God in Hebrew, Aramaic and Greek · Aleftav",
+                     "YHWH, El Shaddai, El Elyon, Adonai, YHWH Yireh, Abba, Alpha and Omega: the names and titles of God, with their meaning and verses.",
+                     base + "names-of-god/", up, body))
+    return [base + "names-of-god/"]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("out")
@@ -362,6 +395,7 @@ def main():
 
     urls += build_extra(a.out, base, attribution_x(), page)
     urls += build_parsha(a.out, base, page)
+    urls += build_names(a.out, base, page)
 
     with open(os.path.join(a.out, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')

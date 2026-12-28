@@ -38,6 +38,11 @@ messages, with no jokes about Scripture. Describe other traditions neutrally.
   aliyah, checked to lie inside it), never the JSON.
 - **Plain chapter pages** (`bible/<book>/<chapter>/`, `parsha/<portion>/`, `extra/<book>/<chapter>/`) are
   generated in the pages workflow, not kept in git. Extra pages always carry the "not Scripture" notice.
+- **The names of God** (`#names`): edit the list in `scripts/build_godnames.py`, which takes the original and
+  transliteration from each verse and refuses to write if a name isn't found there. Ehyeh asher Ehyeh stays
+  lower case in the transliteration (the maintainer's decision, 2026-12-28).
+- **History:** `setHash()` in app.js pushes a history entry when the page changes and replaces it for a verse
+  or word on the same page. Use it instead of `history.replaceState` for navigation.
 - **Psalms for today** (`tehillim.py`, `TEHILLIM` in app.js): keep the two division tables identical. The
   Python Hebrew calendar must match the browser's (`Intl` with `ca-hebrew`); the test covers known dates.
   Their canonical links and sitemap use `--site-url` (default `https://ethicsyber.github.io/aleftav/`).

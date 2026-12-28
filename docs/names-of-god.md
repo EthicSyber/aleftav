@@ -3,6 +3,11 @@
 Aleftav is made to honor God, and that includes how His names are written and read. This page explains
 the conventions used in the website, the command line and the Python library.
 
+For every name and title of God in the Bible, with its meaning and the verses where it is found (El Shaddai,
+YHWH Yireh, the Ancient of Days, Abba, Alpha and Omega …), see
+[The names of God](https://ethicsyber.github.io/aleftav/#names) on the website. This page explains how
+Aleftav writes them.
+
 ## The Name: YHWH
 
 The Name of God, יהוה, appears about 6,800 times in the Hebrew Bible.

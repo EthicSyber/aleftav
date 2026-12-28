@@ -561,7 +561,8 @@ body[data-mode="parsha"] .nav-reading { display: none; }
 .xchips { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
 
 /* ---------- Home: menorah, verse of the day, this week's Torah portion ---------- */
-body[data-mode="home"] .nav-reading, body[data-mode="home"] .panel { display: none; }
+body[data-mode="home"] .nav-reading, body[data-mode="home"] .panel,
+body[data-mode="names"] .nav-reading, body[data-mode="names"] .panel { display: none; }
 .home { max-width: 760px; margin: 0 auto; padding-bottom: 12px; }
 .home-head { text-align: center; padding: 8px 0 18px; }
 .home-menorah { width: 168px; height: auto; display: block; margin: 0 auto 2px; }
@@ -671,3 +672,32 @@ a.chip { text-decoration: none; display: inline-flex; align-items: center; font-
   .menu-pop { position: fixed; left: 12px; right: 12px; top: 112px; width: auto; max-height: calc(100vh - 130px); overflow-y: auto; }
   .theme-verse { max-width: none; }
 }
+
+/* ---------- The names of God ---------- */
+.names { max-width: 1060px; }
+.names-head { padding-top: 18px; }
+.names-mark { width: 54px; height: auto; display: block; margin: 0 auto 8px; }
+.names-head .gn-cite { display: block; margin-top: 4px; font: 600 11px var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.gn-toc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 18px; }
+.gn-toc a { padding: 6px 12px; border: 1px solid var(--gold-line); border-radius: 999px; color: var(--ink-2); text-decoration: none;
+  font: 500 13px var(--font-ui); background: var(--surface); }
+.gn-toc a:hover { border-color: var(--gold-2); color: var(--ink); }
+.gn-group { margin: 26px 0 0; scroll-margin-top: 12px; }
+.gn-group h2 { margin: 0; font: 600 24px var(--font-read); color: var(--ink); display: flex; align-items: center; gap: 12px; }
+.gn-group h2::after { content: ""; flex: 1; height: 1px; background: var(--gold-line); }
+.gn-about { margin: 6px 0 14px; color: var(--quiet); font: 15px/1.55 var(--font-read); }
+.gn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.gn-card { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surface); box-shadow: var(--shadow); }
+.gn-card header h3 { margin: 0; font: 600 19px var(--font-read); color: var(--ink); }
+.gn-means { margin: 2px 0 0; font: 600 12px var(--font-ui); letter-spacing: .05em; text-transform: uppercase; color: var(--gold); }
+.gn-orig { margin: 8px 0 0; font-size: calc(var(--read-size) * 1.55); line-height: 1.5; color: var(--ink); }
+.gn-orig.hbo { font-family: var(--font-heb); text-align: right; }
+.gn-orig.grc { font-family: var(--font-grk); }
+.gn-tl { font: italic 15px var(--font-read); color: var(--ink-2); }
+.gn-note { margin: 4px 0 0; font: 15px/1.55 var(--font-read); color: var(--ink-2); }
+.gn-count { margin: 0; font-size: 12px; color: var(--quiet); }
+.gn-refs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
+.gn-refs .btn { padding: 6px 12px; min-height: 0; font-size: 13px; }
+.gn-foot { margin: 26px 0 0; text-align: center; }
+@media (max-width: 600px) { .gn-grid { grid-template-columns: 1fr; } .gn-card { padding: 16px; } }

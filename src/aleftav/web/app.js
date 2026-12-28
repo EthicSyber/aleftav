@@ -561,7 +561,7 @@ function setTranslit(on) {
   S.opts.translit = on; store.set("opts", S.opts);
   const box = $("#optTranslit"); if (box) box.checked = on;
   const b = $("#tlToggle"); if (b) b.setAttribute("aria-pressed", String(on));
-  if (S.mode === "extra") renderExtra(); else if (S.mode === "home") renderHome(); else renderReader();
+  if (S.mode === "extra") renderExtra(); else if (S.mode === "home" || S.mode === "names") renderHome(); else renderReader();
 }
 function hebTitle(v) {
   return v.heb ? `title="Hebrew Bibles number this verse ${esc(v.heb.replace(".", ":"))}"` : "";
@@ -624,6 +624,8 @@ $("#readerInner").addEventListener("click", async e => {
   if (rp) { startPortion(rp.dataset.readportion, rp.dataset.part, rp.dataset.date); return; }
   const xo = e.target.closest("[data-xlistopen]");
   if (xo) { S.xList = xo.dataset.xlistopen; S.xName = null; S.xWord = null; S.xFilter = ""; S.tab = "word"; openPanel(); markXWord(); renderPanel(); return; }
+  const gn = e.target.closest("[data-gn]");
+  if (gn) { e.preventDefault(); const t = document.getElementById("gng-" + gn.dataset.gn); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   const xg = e.target.closest("[data-xgo]");
   if (xg) { if (xg.dataset.xgo) go(xg.dataset.xgo); return; }
   const go_ = e.target.closest("[data-go]");
@@ -1185,7 +1187,7 @@ async function showParsha(name) {
     <p class="footer-attr">Torah reading schedule and aliyot: <a href="${esc(P.attribution.url)}" target="_blank" rel="noopener">Hebcal.com</a>, ${esc(P.attribution.license)}${hasTri ? "; triennial readings follow the Rabbinical Assembly's system, as published by Hebcal" : ""}. Verse numbers follow English Bibles, so a few portions start one verse earlier than in Hebrew Bibles.</p>`;
   $("#readerInner").innerHTML = h;
   $("#reader").scrollTop = 0;
-  history.replaceState(null, "", S.parshaView ? `#parsha/${encodeURIComponent(pname)}` : "#parsha");
+  setHash(S.parshaView ? `#parsha/${encodeURIComponent(pname)}` : "#parsha");
   syncTopbar(); renderPanel();
 }
 
@@ -1249,7 +1251,7 @@ async function goExtra(id, verse) {
   S.mode = "extra"; S.xcur = id; S.sel = null;
   store.set("xlast", id);
   syncTopbar(); renderExtra(); markXWord();
-  history.replaceState(null, "", `#${id}${verse ? ":" + verse : ""}`);
+  setHash(`#${id}${verse ? ":" + verse : ""}`);
   if (verse) {
     const el = $(`#v${verse}`);
     if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1700); }
@@ -1694,15 +1696,54 @@ async function showHome() {
         Read Genesis to Revelation in the original languages beside the BSB, KJV and YLT, with the transliteration and every word's meaning;
         follow the weekly Torah portion; and study the extra-biblical books, kept apart from Scripture.
         Free and open, with no tracking, made to honor God Almighty.</p>
-        <p class="hactions"><a class="chip" href="bible/">Every chapter, page by page</a><a class="chip" href="parsha/">The weekly portions</a><a class="chip" href="docs/">Documentation</a><a class="chip" href="https://github.com/EthicSyber/aleftav" target="_blank" rel="noopener">Source on GitHub</a><a class="chip" href="https://pypi.org/project/aleftav/" target="_blank" rel="noopener">Python package</a></p>
+        <p class="hactions"><a class="chip" href="bible/">Every chapter, page by page</a><a class="chip" href="parsha/">The weekly portions</a><a class="chip" href="#names">The names of God</a><a class="chip" href="docs/">Documentation</a><a class="chip" href="https://github.com/EthicSyber/aleftav" target="_blank" rel="noopener">Source on GitHub</a><a class="chip" href="https://pypi.org/project/aleftav/" target="_blank" rel="noopener">Python package</a></p>
       </section>
       <div class="closing"><img src="favicon.svg" alt="" aria-hidden="true">
         <q>Thy word is a lamp unto my feet, and a light unto my path.</q><cite>Psalm 119:105</cite></div>
     </div>`;
   $("#reader").scrollTop = 0;
-  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  if (location.hash) setHash("");
 }
-function renderHome() { if (S.mode === "home") showHome(); }
+function renderHome() { if (S.mode === "home") showHome(); else if (S.mode === "names") showNames(); }
+
+/* The names and titles of God (scripts/build_godnames.py): the original and its transliteration come from the
+   verse itself, so they follow the text and the rules for the Name. */
+async function showNames() {
+  S.mode = "names"; S.portion = null;
+  syncTopbar();
+  if (location.hash !== "#names") setHash("#names");
+  const data = S.godnames || (S.godnames = await getJSON("godnames.json").catch(() => null));
+  if (S.mode !== "names") return;
+  if (!data) { $("#readerInner").innerHTML = `<p class="empty">The names could not be loaded.</p>`; return; }
+  const refBtn = (r, main) => {
+    const [b, c, v] = r;
+    return `<button class="${main ? "btn" : "chip"}" data-go="${b}.${c}" data-goverse="${v}">${esc(bookName(b))} ${c}:${v}</button>`;
+  };
+  const card = n => `<article class="gn-card" id="gn-${esc(n.name.toLowerCase().replace(/[^a-z]+/g, "-"))}">
+      <header><h3>${esc(n.name)}</h3><p class="gn-means">${esc(n.means)}</p></header>
+      <div class="gn-orig ${n.lang}" lang="${n.lang}" dir="${n.lang === "hbo" ? "rtl" : "ltr"}">${esc(n.orig)}</div>
+      ${S.opts.translit ? `<div class="gn-tl">${esc(n.tl)}</div>` : ""}
+      ${n.note ? `<p class="gn-note">${esc(n.note)}</p>` : ""}
+      ${n.count ? `<p class="gn-count">${esc(n.count[0])} appears ${n.count[1].toLocaleString()} time${n.count[1] === 1 ? "" : "s"} in the Bible.</p>` : ""}
+      <div class="gn-refs">${refBtn(n.ref, true)}${n.more.map(r => refBtn(r)).join("")}</div>
+    </article>`;
+  $("#readerInner").innerHTML = `<div class="home names">
+      <header class="home-head names-head">
+        <img src="favicon.svg" alt="" class="names-mark">
+        <h1>The names of God</h1>
+        <p class="home-tag">“O LORD our Lord, how excellent is thy name in all the earth!” <span class="gn-cite">Psalm 8:1</span></p>
+      </header>
+      <nav class="gn-toc" aria-label="Sections">${data.groups.map(g => `<a href="#names" data-gn="${g.id}">${esc(g.title)}</a>`).join("")}</nav>
+      ${data.groups.map(g => `<section class="gn-group" id="gng-${g.id}">
+          <h2>${esc(g.title)}</h2><p class="gn-about">${esc(g.about)}</p>
+          <div class="gn-grid">${data.names.filter(n => n.g === g.id).map(card).join("")}</div>
+        </section>`).join("")}
+      <p class="saved gn-foot">The Hebrew, Aramaic and Greek, and their transliteration, are taken from each verse. The Name is written
+        YHWH and read as Adonai, as everywhere in Aleftav (<a href="docs/names-of-god/">how Aleftav writes the names of God</a>).
+        Tap a verse to read it.</p>
+    </div>`;
+  $("#reader").scrollTop = 0;
+}
 
 async function go(id, verse, word) {
   if (id.startsWith("X-")) return goExtra(id, verse);
@@ -1714,7 +1755,7 @@ async function go(id, verse, word) {
   syncTopbar(); renderReader();
   if (word) { selectWord(verse, word, true); }
   else {
-    history.replaceState(null, "", `#${id}${verse ? ":" + verse : ""}`);
+    setHash(`#${id}${verse ? ":" + verse : ""}`);
     if (verse) {
       const el = $(`#v${verse}`);
       if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1700); }
@@ -1722,12 +1763,21 @@ async function go(id, verse, word) {
     renderPanel();
   }
 }
+/* Moving to another page (a chapter, a portion, the names, home) adds a history entry, so the browser's Back
+   button returns to where you were; choosing a verse or a word on the same page only updates the address. */
+const pageOf = h => (h || "").replace(/^#/, "").replace(/:\d+.*$/, "").replace(/^((?:X-)?\w{3}\.\d+)\/.*$/, "$1");
+function setHash(h) {
+  const url = h ? h : location.pathname + location.search;
+  if (pageOf(h) === pageOf(location.hash)) history.replaceState(null, "", url);
+  else history.pushState(null, "", url);
+}
 async function jumpTo(ref, i) {
   const [b, c, v] = ref.split(".");
   await go(`${b}.${c}`, v ? +v : null, i || null);
 }
 function fromHash() {
   if (!location.hash || location.hash === "#" || location.hash === "#home") return showHome();
+  if (location.hash === "#names") return showNames();
   const pm = location.hash.match(/^#parsha(?:\/(.+))?$/);
   if (pm) return showParsha(pm[1] ? decodeURIComponent(pm[1]) : null);
   const m = location.hash.match(/^#((?:X-)?\w{3}\.\d+)(?::(\d+))?(?:\/(\d+))?$/);

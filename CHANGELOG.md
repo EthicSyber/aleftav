@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.11
+
+- **The names of God:** a page of 42 names and titles in Hebrew, Aramaic and Greek.
+  - Groups: the Name (YHWH, Yah), El, Elohim and the names joined to them (El Shaddai, El Elyon, El Roi …),
+    the names joined to the Name (YHWH Yireh, Nissi, Shalom, Tzidkenu, Shammah …), titles (the Holy One of
+    Israel, the Ancient of Days, Immanuel …), and the New Testament (Abba, Logos, Alpha and Omega,
+    Pantokratōr …).
+  - Each card gives the meaning, a note and the verses, and counts the words used only of God (YHWH
+    appears 6,834 times).
+  - The original and its transliteration are taken from each verse (`scripts/build_godnames.py`, which
+    checks them).
+  - Open it from "The names of God" on the home page, or at `#names`. There is also a plain page,
+    `names-of-god/`.
+- **The browser's Back button** now goes back to the page you came from (a chapter, a portion, the names,
+  the home page) instead of leaving the site. Choosing a verse or a word on the same page doesn't add to the
+  history.
+
 ## 0.1.10
 
 - **The Psalms for today**, on the home page and in `aleftav today`.

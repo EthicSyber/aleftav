@@ -55,6 +55,7 @@ God, who says: *"I am Alpha and Omega, the beginning and the end, the first and 
 
 | Feature | What you get |
 |---|---|
+| **The names of God** | 42 names and titles in Hebrew, Aramaic and Greek (YHWH, El Shaddai, YHWH Yireh, the Ancient of Days, Abba, Alpha and Omega …), with their meanings and verses |
 | **Psalms for today** | The Psalms read today in the monthly cycle, by the Hebrew date, on the home page and in `aleftav today` |
 | **Home page** | Under the menorah in a soft light: a verse for today from today's reading of the week's Torah portion (Sunday the first aliyah through Shabbat the seventh), in the original with the transliteration and the English, and this week's portion |
 | **Original languages** | The Hebrew and Aramaic Old Testament (Leningrad Codex) and the Greek New Testament, every word tagged, from [STEPBible](https://www.stepbible.org/) |

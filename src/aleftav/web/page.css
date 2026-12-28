@@ -69,3 +69,13 @@ ol.aliyot, ul.aliyot { list-style: none; margin: 0 0 8px; padding: 0; display: g
 .plist a span { font-family: var(--font-heb); color: var(--gold); }
 .plist small { color: var(--quiet); }
 .plist a:hover { border-color: var(--accent); }
+
+/* The names of God */
+.gn-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.gn { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.gn h3 { margin: 0 0 6px; }
+.gn h3 small { display: block; font: 600 11px var(--font-ui); letter-spacing: .05em; text-transform: uppercase; color: var(--gold); }
+.gn .hbo { font: calc(var(--read-size) * 1.4)/1.5 var(--font-heb); text-align: right; margin: 0; }
+.gn .grc { font: calc(var(--read-size) * 1.2)/1.5 var(--font-grk); margin: 0; }
+.gn p { margin: 4px 0; }
+.gn .refs { font-size: 13px; }
