@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.8
+
+- **Go to any book, chapter or verse from the search box.** It suggests them as you type: `ge` → Genesis,
+  `1 co` → 1 Corinthians, `jn 3 16` → John 3:16, `Psalm 23`, `1st John 4`, `II Kings 2`. A chapter or verse
+  that doesn't exist says so ("John has 21 chapters"). Pick a suggestion, use the arrow keys, or press
+  Enter; a whole book name opens the book, and a word search is always the last suggestion.
+- **Previous and next chapter at the end of every chapter**, in the Bible and the extra reading, so you
+  don't have to scroll back up, which matters most on a phone.
+- **Two more themes:**
+  - **Tekhelet:** white, with tekhelet blue and gold.
+  - **Onyx:** black, with white and gold.
+
+  They are in ⚙︎ Settings, beside Day, Parchment and Night, and on the docs site.
+
 ## 0.1.7
 
 - **A home page**, under the animated menorah in a soft, slowly breathing light (still for anyone who asks

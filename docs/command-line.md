@@ -113,7 +113,12 @@ Your browser opens the site. The top row has the sections, search, settings, and
 - **Transliteration** shows or hides how the Hebrew and Greek sound, under every verse. The `T` key does the same.
 - **Hebrew / Greek** (the first chip before the translations) shows or hides the original-language column. With it off you can read in English only, or in English with the transliteration in its own column. The `O` key does the same.
 - **BSB / KJV / YLT** choose which translations to show.
-- **⚙︎ Settings** has the theme (Day, Parchment or Night), Hebrew vowel points and accent marks, and text size.
+- **The search box** goes straight to a book, chapter or verse: as you type it suggests them (`ge` → Genesis,
+  `jn 3 16` → John 3:16, `1st John 4`, `II Kings 2`, `Psalm 23`). Pick one, or press Enter. A word search is
+  always the last suggestion.
+- **Previous / Next** buttons are at the top and at the end of every chapter.
+- **⚙︎ Settings** has the theme (Day, Parchment, Night, Tekhelet or Onyx), Hebrew vowel points and accent
+  marks, and text size.
 - Tap any Hebrew, Aramaic or Greek word to study it. Tap a verse number for notes and highlights.
 
 | Option | Default | |

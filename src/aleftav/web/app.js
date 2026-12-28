@@ -258,7 +258,55 @@ function buildTopbar() {
   $("#tlToggle").addEventListener("click", () => setTranslit(!S.opts.translit));
   $("#optTranslit").addEventListener("input", () => $("#tlToggle").setAttribute("aria-pressed", String(S.opts.translit)));
 
-  $("#searchForm").addEventListener("submit", e => { e.preventDefault(); runSearch($("#q").value); });
+  $("#searchForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const pick = SUG.items[SUG.at];
+    if (pick && SUG.at >= 0) { choose(pick); return; }
+    // a whole book name on its own ("Genesis", "Psalms") opens the book
+    const whole = BOOK_ALIASES[normRef($("#q").value).replace(/\s/g, "")];
+    closeSuggest();
+    if (whole && !/\d/.test($("#q").value)) { go(`${whole}.1`); $("#q").blur(); return; }
+    runSearch($("#q").value);
+  });
+  const SUG = { items: [], at: -1 };
+  const box = $("#qSuggest");
+  const closeSuggest = () => { SUG.items = []; SUG.at = -1; box.hidden = true; $("#q").setAttribute("aria-expanded", "false"); };
+  const choose = it => {
+    closeSuggest();
+    if (it.search) { runSearch($("#q").value); return; }
+    if (!it.ref) return;
+    $("#q").value = it.label; $("#q").blur();
+    jumpTo(it.ref);
+  };
+  const paint = () => {
+    box.innerHTML = SUG.items.map((it, n) => `<li role="option" id="sug${n}" aria-selected="${n === SUG.at}" class="${it.ref || it.search ? "" : "off"}" data-n="${n}">
+      <span class="sg-ico" aria-hidden="true">${it.search
+        ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`
+        : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>`}</span>
+      <span class="sg-l">${esc(it.label)}</span><span class="sg-s">${esc(it.sub || "")}</span></li>`).join("");
+    box.hidden = !SUG.items.length;
+    $("#q").setAttribute("aria-expanded", String(!box.hidden));
+    $("#q").setAttribute("aria-activedescendant", SUG.at >= 0 ? `sug${SUG.at}` : "");
+  };
+  $("#q").addEventListener("input", () => {
+    const v = $("#q").value.trim();
+    const refs = v ? refSuggestions(v) : [];
+    SUG.items = refs.length ? [...refs, { search: true, label: `Search the text for “${v}”`, sub: "" }] : [];
+    SUG.at = refs.length && refs[0].ref && /\d/.test(v) ? 0 : -1;   // with a chapter number, Enter goes there
+    paint();
+  });
+  $("#q").addEventListener("keydown", e => {
+    if (box.hidden) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const d = e.key === "ArrowDown" ? 1 : -1, n = SUG.items.length;
+      SUG.at = SUG.at < 0 ? (d > 0 ? 0 : n - 1) : (SUG.at + d + n) % n;
+      paint();
+    } else if (e.key === "Escape") { closeSuggest(); }
+  });
+  box.addEventListener("mousedown", e => e.preventDefault());           // keep focus in the box
+  box.addEventListener("click", e => { const li = e.target.closest("li[data-n]"); if (li) choose(SUG.items[+li.dataset.n]); });
+  $("#q").addEventListener("blur", () => setTimeout(closeSuggest, 120));
   document.addEventListener("keydown", e => {
     if (e.key.toLowerCase() === "t" && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test(document.activeElement.tagName)) { setTranslit(!S.opts.translit); return; }
     if (e.key.toLowerCase() === "o" && !e.metaKey && !e.ctrlKey && !e.altKey && S.mode !== "extra" && S.mode !== "parsha" && !/input|textarea|select/i.test(document.activeElement.tagName)) { setOrig(!S.opts.orig); return; }
@@ -325,6 +373,15 @@ function applySize() { document.documentElement.style.setProperty("--read-size",
 /* ------------------------------------------------------------------ */
 /* Reader                                                              */
 /* ------------------------------------------------------------------ */
+/* Previous / next chapter at the end of a chapter, so a reader doesn't have to scroll back up. */
+function pagerHtml(attr, prevId, prevLabel, nextId, nextLabel) {
+  const arrowL = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`;
+  const arrowR = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>`;
+  return `<nav class="pager-end" aria-label="Chapters">
+      ${prevId ? `<button class="pg prev" data-${attr}="${esc(prevId)}">${arrowL}<span><small>Previous</small>${esc(prevLabel)}</span></button>` : "<span></span>"}
+      ${nextId ? `<button class="pg next" data-${attr}="${esc(nextId)}"><span><small>Next</small>${esc(nextLabel)}</span>${arrowR}</button>` : "<span></span>"}
+    </nav>`;
+}
 function renderReader() {
   const ch = S.chapters.get(S.cur);
   if (!ch) return;
@@ -383,6 +440,7 @@ function renderReader() {
       </section>`;
     }
   }
+  html += pagerHtml("go", prev && prev.id, prev && `${prev.bookName} ${prev.chapter}`, next && next.id, next && `${next.bookName} ${next.chapter}`);
   html += `<div class="closing"><img src="favicon.svg" alt="" aria-hidden="true">
     <q>Thy word is a lamp unto my feet, and a light unto my path.</q><cite>Psalm 119:105</cite></div>`;
   html += `<div class="footer-attr">${S.index.attribution.map(a =>
@@ -844,9 +902,50 @@ function buildAliases() {
   });
   Object.assign(BOOK_ALIASES, EXTRA_ALIASES);
 }
-// "Jn 3:16", "John 3", "ps 23", "1 cor 13 4", "Song of Songs 2", "Jude 5" -> "Jhn.3.16" etc.
+// Leading numbers as people write them: "1st John", "First John", "II Kings", "iii jn" -> "1 john" ...
+function normRef(q) {
+  return q.toLowerCase().replace(/[.,]/g, " ").replace(/\s+/g, " ").trim()
+    .replace(/^(1st|first|i)\s+(?=[a-z])/, "1 ").replace(/^(2nd|second|ii)\s+(?=[a-z])/, "2 ")
+    .replace(/^(3rd|third|iii)\s+(?=[a-z])/, "3 ");
+}
+// Books whose name, id or a common short form starts with what was typed: "ge" -> Genesis, "1 co" -> 1 Corinthians.
+function booksLike(tok) {
+  if (!tok) return [];
+  const exact = BOOK_ALIASES[tok], seen = new Set(), out = [];
+  const add = id => { if (id && !seen.has(id)) { seen.add(id); out.push(S.index.books.find(b => b.id === id)); } };
+  add(exact);
+  if (tok.replace(/^\d/, "").length >= 1) {
+    S.index.books.forEach(b => { if (b.name.toLowerCase().replace(/\s/g, "").startsWith(tok)) add(b.id); });
+    Object.entries(BOOK_ALIASES).forEach(([k, id]) => { if (k.startsWith(tok) && k.length > tok.length) add(id); });
+  }
+  const order = b => (b.id === exact ? -1 : S.index.books.indexOf(b));       // an exact match first, then in Bible order
+  return out.filter(Boolean).sort((a, b) => order(a) - order(b));
+}
+/* Suggestions for the search box as you type: books, "John 3", "John 3:16". Bible only. */
+function refSuggestions(raw) {
+  const q = normRef(raw);
+  const m = q.match(/^([1-3]?\s*[a-z]+(?:\s+[a-z]+)*)\s*(?:(\d+)(?:\s*[:\s]\s*(\d+)?)?)?$/);
+  if (!m) return [];
+  const tok = m[1].replace(/\s/g, ""), ch = m[2] ? +m[2] : null, v = m[3] ? +m[3] : null;
+  const books = booksLike(tok).slice(0, ch ? 3 : 6);
+  const out = [], nm = b => (b.id === "Psa" && ch != null ? "Psalm" : b.name);
+  for (const b of books) {
+    const n = b.chapters.length;
+    if (ch == null) { out.push({ ref: `${b.id}.1`, label: b.name, sub: `${n} chapter${n === 1 ? "" : "s"}` }); continue; }
+    let c = ch, vv = v;
+    if (n === 1 && v == null && ch > 1) { c = 1; vv = ch; }           // "Jude 5" is verse 5
+    const info = S.index.chapters.find(x => x.id === `${b.id}.${c}`);
+    if (!info) { out.push({ ref: null, label: b.name, sub: `has ${n} chapter${n === 1 ? "" : "s"}` }); continue; }
+    if (vv == null) out.push({ ref: `${b.id}.${c}`, label: `${nm(b)} ${c}`, sub: `${info.verses} verses` });
+    else if (vv >= 1 && vv <= info.verses) out.push({ ref: `${b.id}.${c}.${vv}`, label: `${nm(b)} ${c}:${vv}`, sub: "" });
+    else out.push({ ref: null, label: `${nm(b)} ${c}`, sub: `has ${info.verses} verses` });
+  }
+  // where a reference works, don't also offer other books where it doesn't
+  return out.some(o => o.ref) ? out.filter(o => o.ref) : out;
+}
+// "Jn 3:16", "John 3", "ps 23", "1 cor 13 4", "Song of Songs 2", "Jude 5", "1st John 4" -> "Jhn.3.16" etc.
 function parseRef(q) {
-  const m = q.toLowerCase().replace(/\./g, " ").trim()
+  const m = normRef(q)
     .match(/^([1-3]?\s*[a-z]+(?:\s+[a-z]+)*)\s*(\d+)(?:\s*[:\s]\s*(\d+))?$/);
   if (!m) return null;
   const tok = m[1].replace(/\s/g, "");
@@ -1199,6 +1298,7 @@ function renderExtra() {
     }
     h += `</div>`;
   }
+  h += pagerHtml("xgo", prev && `X-${b.id}.${prev}`, prev && `${b.name} ${prev}`, next && `X-${b.id}.${next}`, next && `${b.name} ${next}`);
   h += `<div class="footer-attr">${S.xIndex.attribution.map(a =>
     `${esc(a.name)}: ${esc(a.by)}, <a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.license)}</a>.`).join("<br>")}</div>`;
   $("#readerInner").innerHTML = h;

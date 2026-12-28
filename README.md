@@ -66,7 +66,7 @@ God, who says: *"I am Alpha and Omega, the beginning and the end, the first and 
 | **Parsha** | This week's Torah portion in the annual or the triennial cycle, Diaspora or Israel, with the seven aliyot, maftir and haftarah (including special Sabbaths such as Rosh Chodesh), 2025–2036 |
 | **Extra-biblical reading** | 1 Enoch, Jubilees, Jasher and 1–4 Maccabees (with the Greek), clearly kept apart from Scripture, each with a full **word index**, a **people and places index**, and its **connections to the Bible** (where it quotes, retells or is quoted by Scripture) |
 | **Chapter pages** | A plain page for every chapter, with the original, the transliteration, the KJV and the BSB, so search engines can find it ([the Bible, page by page](https://ethicsyber.github.io/aleftav/bible/)) |
-| **Sanctuary theme** | Gold and tekhelet blue on parchment or night blue, with a small menorah over each chapter; extra-biblical books are shown plainer, set apart from Scripture |
+| **Sanctuary themes** | Gold and tekhelet blue in five themes: Day, Parchment, Night, Tekhelet (white, blue and gold) and Onyx (black, white and gold), with a small menorah over each chapter; extra-biblical books are shown plainer, set apart from Scripture |
 | **Notes & highlights** | Saved in your browser and exportable |
 | **Your choice of interface** | Website, command line or Python, with light and dark themes on desktop and phone |
 
@@ -117,12 +117,13 @@ To use it on your phone or tablet at home, run `aleftav serve --host 0.0.0.0` an
 |---|---|
 | **Aleftav** (top left) | The home page: a verse for today, this week's Torah portion, and where you left off |
 | **Bible · Parsha · Extra Reading** | Switch sections |
-| **Book / chapter** | Pick a passage, or type a reference in the search box (`Ps 23`, `1 Cor 13`) |
+| **Book / chapter** | Pick a passage, or start typing one in the search box: it suggests books, chapters and verses as you type (`ge`, `jn 3 16`, `1st John 4`, `Psalm 23`) |
+| **Previous / Next** | At the top and at the end of every chapter |
 | **Parallel · Interlinear** | Columns side by side, or a card for each word |
 | **Transliteration** | Show or hide how the original sounds, under each verse (key: `T`) |
 | **Hebrew / Greek** | Show or hide the original-language column, to read in English, or English with the transliteration (key: `O`) |
 | **BSB · KJV · YLT** | Choose the translations to show |
-| **⚙︎ Settings** | Theme (Day, Parchment, Night), Hebrew vowel points, cantillation marks, text size |
+| **⚙︎ Settings** | Theme (Day, Parchment, Night, Tekhelet, Onyx), Hebrew vowel points, cantillation marks, text size |
 | **Docs · GitHub · PyPI** | In the top-right corner: the documentation website, the source code and the Python package |
 
 - **Tap a Hebrew, Aramaic or Greek word** to open the study panel.

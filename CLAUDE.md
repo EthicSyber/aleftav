@@ -183,8 +183,10 @@ See `NOTICE.md`.
 - State lives in `S`. User settings, notes and highlights are in `localStorage` under the `ss.` prefix:
   `ss.opts`, `ss.note.<ref>`, `ss.hl.<ref>`. Don't rename these keys, or users lose their notes.
 - **Theme colours ("Sanctuary")** are CSS variables at the top of `styles.css`: gold (`--gold` for text,
-  `--gold-2` for ornaments) and tekhelet blue (`--accent`). There are three themes, `light` (Day), `sepia`
-  (Parchment) and `dark` (Night); keep these internal names, because users' saved choice uses them.
+  `--gold-2` for ornaments) and tekhelet blue (`--accent`). There are five themes, `light` (Day), `sepia`
+  (Parchment), `dark` (Night), `tekhelet` (white, blue and gold) and `onyx` (black, white and gold); keep
+  these internal names, because users' saved choice uses them. Onyx is the second dark theme: every
+  `:root[data-theme="dark"] …` rule must also name `onyx`.
   - Gold text must keep at least 4.5:1 contrast on its page colour.
   - Scripture pages carry the gold ornaments: the menorah under the title, gold verse numbers, and
     Psalm 119:105 at the foot.
@@ -210,7 +212,8 @@ See `NOTICE.md`.
 - **The documentation website** (https://ethicsyber.github.io/aleftav/docs/) is built with MkDocs Material
   from `docs/`:
   - Configuration is in `mkdocs.yml`. The Sanctuary theme is in `docs/stylesheets/sanctuary.css`
-    (Day/Parchment/Night map to Material's `default`/`parchment`/`slate` schemes).
+    (Day/Parchment/Night map to Material's `default`/`parchment`/`slate` schemes; Tekhelet is `default` with
+    primary `blue`, and Onyx is `slate` with primary `black`).
   - `mkdocs_overrides/partials/source.html` replaces Material's repository widget with plain GitHub and
     PyPI links, because the widget fetches counts from api.github.com and the docs must make no outside
     requests.

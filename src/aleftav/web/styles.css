@@ -70,6 +70,50 @@
   --gold-soft: #EFE0BE;
   --hl: #EED79A;
 }
+/* Tekhelet: white, with tekhelet blue and gold, as the blue thread of the fringes (Numbers 15:38). */
+:root[data-theme="tekhelet"] {
+  --paper: #FFFFFF;
+  --surface: #F7F9FD;
+  --surface-2: #EAF0FA;
+  --ink: #13213F;
+  --ink-2: #33415F;
+  --quiet: #59657F;
+  --line: #D6E0F0;
+  --line-2: #E7EDF8;
+  --accent: #1A3E8C;
+  --accent-ink: #102A63;
+  --accent-soft: #E6EDFA;
+  --gold: #8A6416;
+  --gold-2: #C9A045;
+  --gold-line: rgba(169, 125, 40, .40);
+  --gold-soft: #F7EED8;
+  --hl: #F6E3A5;
+  --shadow: 0 1px 2px rgba(19, 33, 63, .06), 0 8px 24px rgba(26, 62, 140, .08);
+}
+/* Onyx: black, with white and gold, as the onyx stones on the high priest's shoulders (Exodus 28:9). */
+:root[data-theme="onyx"] {
+  --paper: #050505;
+  --surface: #0F0F10;
+  --surface-2: #19191B;
+  --ink: #F7F5F0;
+  --ink-2: #D9D6CF;
+  --quiet: #A29E95;
+  --line: #2B2B2E;
+  --line-2: #1D1D1F;
+  --accent: #F2F0EA;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #232325;
+  --gold: #E2BE5A;
+  --gold-2: #E9C977;
+  --gold-line: rgba(226, 190, 90, .34);
+  --gold-soft: #29230F;
+  --hl: #4A3E14;
+  --variant: #F0A36E;
+  --variant-soft: #3A2A1F;
+  --aram: #7FD1B6;
+  --aram-soft: #16302B;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 24px rgba(0, 0, 0, .5);
+}
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -177,7 +221,7 @@ select.ctl { padding-right: 28px; appearance: none;
 }
 .w:hover { background: var(--accent-soft); }
 .w.sel { background: var(--accent); color: #fff; }
-:root[data-theme="dark"] .w.sel { color: #15171C; }
+:root[data-theme="dark"] .w.sel, :root[data-theme="onyx"] .w.sel { color: #15171C; }
 .w.var { text-decoration: underline dashed var(--variant); text-underline-offset: 5px; }
 .w.loan { text-decoration: underline dotted var(--aram); text-underline-offset: 5px; text-decoration-thickness: 2px; }
 .w.same { background: var(--accent-soft); }
@@ -302,8 +346,8 @@ details.def .defbody { margin-top: 10px; font: 14.5px/1.6 var(--font-read); colo
 /* notes */
 textarea.notebox { width: 100%; min-height: 160px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); resize: vertical; font: 15px/1.55 var(--font-read); }
 .btn { height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
-:root[data-theme="dark"] .btn { color: #15171C; }
-:root[data-theme="dark"] .btn.ghost { color: var(--accent); }
+:root[data-theme="dark"] .btn, :root[data-theme="onyx"] .btn { color: #15171C; }
+:root[data-theme="dark"] .btn.ghost, :root[data-theme="onyx"] .btn.ghost { color: var(--accent); }
 .pmark { font-size: .6em; color: var(--quiet); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; vertical-align: middle; cursor: help; }
 .btn.ghost { background: transparent; color: var(--accent); }
 .saved { font-size: 12px; color: var(--quiet); margin-left: 8px; }
@@ -367,7 +411,7 @@ body[data-mode="extra"] .seg[aria-label="View"] { display: none; }
 .pb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .pchip { min-width: 34px; height: 30px; padding: 0 10px; border-radius: 15px; border: 1px solid var(--line); background: transparent; cursor: pointer; font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
 .pchip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-:root[data-theme="dark"] .pchip.on { color: #15171C; }
+:root[data-theme="dark"] .pchip.on, :root[data-theme="onyx"] .pchip.on { color: #15171C; }
 
 .pcard { margin: 4px 0 28px; padding: 24px 26px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .pcard-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
@@ -461,7 +505,7 @@ body[data-mode="extra"] .seg[aria-label="View"] { display: none; }
 
 /* selected word and study panel */
 .w.sel { background: var(--accent); color: #FFFDF7; }
-:root[data-theme="dark"] .w.sel { color: #0E1424; }
+:root[data-theme="dark"] .w.sel, :root[data-theme="onyx"] .w.sel { color: #0E1424; }
 .wp-head .big { color: var(--ink); }
 
 /* Extra-biblical reading is kept visibly plainer than Scripture: no gold, no ornaments */
@@ -566,6 +610,8 @@ a.chip { text-decoration: none; display: inline-flex; align-items: center; font-
 :root { --glow: rgba(214, 168, 72, .30); --glow-2: rgba(240, 214, 150, .16); --ray: rgba(201, 160, 69, .085); }
 :root[data-theme="dark"] { --glow: rgba(233, 201, 119, .20); --glow-2: rgba(166, 187, 238, .07); --ray: rgba(233, 201, 119, .06); }
 :root[data-theme="sepia"] { --glow: rgba(196, 146, 52, .26); --glow-2: rgba(240, 214, 150, .14); --ray: rgba(170, 125, 40, .08); }
+:root[data-theme="tekhelet"] { --glow: rgba(214, 168, 72, .22); --glow-2: rgba(110, 150, 230, .14); --ray: rgba(26, 62, 140, .055); }
+:root[data-theme="onyx"] { --glow: rgba(233, 201, 119, .17); --glow-2: rgba(255, 255, 255, .045); --ray: rgba(233, 201, 119, .07); }
 .home { position: relative; isolation: isolate; }
 .home::before, .home::after { content: ""; position: absolute; left: 50%; pointer-events: none; z-index: -1; }
 .home::before {
@@ -586,3 +632,29 @@ a.chip { text-decoration: none; display: inline-flex; align-items: center; font-
 @media (prefers-reduced-motion: reduce) { .home::before, .home::after { animation: none; } }
 .reader { overflow-x: hidden; }
 .vd-from { margin: 12px 0 0; font-size: 13px; color: var(--quiet); }
+
+/* ---------- Search box suggestions: go to a book, chapter or verse ---------- */
+.search { position: relative; }
+.suggest { position: absolute; top: calc(100% + 6px); left: 0; right: 0; min-width: min(380px, calc(100vw - 28px)); z-index: 40; margin: 0; padding: 6px; list-style: none;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); max-height: 60vh; overflow-y: auto; }
+.suggest li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+.suggest li[aria-selected="true"], .suggest li:hover { background: var(--gold-soft); }
+.suggest li.off { cursor: default; opacity: .6; }
+.suggest li.off:hover { background: none; }
+.suggest .sg-ico { color: var(--gold); display: grid; place-items: center; }
+.suggest .sg-l { font: 600 15px var(--font-read); color: var(--ink); }
+.suggest .sg-s { font-size: 12px; color: var(--quiet); }
+
+/* ---------- Previous / next chapter at the end of a chapter ---------- */
+.pager-end { display: flex; justify-content: space-between; gap: 12px; margin: 30px 0 8px; }
+.pager-end .pg { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 16px; max-width: 48%;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; text-align: left; }
+.pager-end .pg.next { margin-left: auto; text-align: right; }
+.pager-end .pg span { display: grid; font: 600 16px var(--font-read); }
+.pager-end .pg small { font: 600 11px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--quiet); }
+.pager-end .pg:hover { border-color: var(--accent); }
+.pager-end .pg svg { flex: none; color: var(--accent); }
+
+/* Five themes: a small grid in the settings menu */
+.menu-pop .seg[aria-label="Theme"] { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+.menu-pop .seg[aria-label="Theme"] button { white-space: nowrap; }

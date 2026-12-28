@@ -34,7 +34,27 @@
   --md-hue: 225;
 }
 
-/* Material's colour variables, mapped onto the Sanctuary palette (all three schemes) */
+/* ---------- Tekhelet: white, with tekhelet blue and gold (Numbers 15:38) ---------- */
+[data-md-color-scheme="default"][data-md-color-primary="blue"] {
+  --paper: #FFFFFF; --surface: #F7F9FD; --surface-2: #EAF0FA; --line: #D6E0F0;
+  --ink: #13213F; --ink-2: #33415F; --quiet: #59657F;
+  --gold: #8A6416; --gold-2: #C9A045; --gold-line: rgba(169, 125, 40, .40); --gold-soft: #F7EED8;
+  --tekhelet: #1A3E8C; --tekhelet-soft: #E6EDFA;
+}
+/* ---------- Onyx: black, with white and gold (Exodus 28:9) ---------- */
+[data-md-color-scheme="slate"][data-md-color-primary="black"] {
+  --paper: #050505; --surface: #0F0F10; --surface-2: #19191B; --line: #2B2B2E;
+  --ink: #F7F5F0; --ink-2: #D9D6CF; --quiet: #A29E95;
+  --gold: #E2BE5A; --gold-2: #E9C977; --gold-line: rgba(226, 190, 90, .34); --gold-soft: #29230F;
+  --tekhelet: #F2F0EA; --tekhelet-soft: #232325;
+  --md-hue: 0;
+}
+/* Material colours links by its own accent in this variant: keep Onyx gold and white */
+[data-md-color-scheme="slate"][data-md-color-primary="black"] {
+  --md-typeset-a-color: var(--gold); --md-accent-fg-color: var(--gold); --md-accent-fg-color--transparent: var(--gold-soft);
+}
+
+/* Material's colour variables, mapped onto the Sanctuary palette (all five themes) */
 [data-md-color-scheme] {
   --md-default-bg-color: var(--paper);
   --md-default-fg-color: var(--ink);

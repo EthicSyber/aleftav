@@ -31,7 +31,9 @@
       <form class="search" id="searchForm" role="search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <label class="sr-only" for="q">Search</label>
-      <input id="q" type="search" placeholder="Search the Bible: light, λόγος, ruach, G3056, Ps 23" autocomplete="off">
+      <input id="q" type="search" placeholder="Search or go to: John 3:16, Ps 23, light, λόγος, ruach" autocomplete="off"
+        role="combobox" aria-autocomplete="list" aria-controls="qSuggest" aria-expanded="false">
+      <ul class="suggest" id="qSuggest" role="listbox" aria-label="Go to" hidden></ul>
     </form>
 
       <div class="menu">
@@ -44,6 +46,8 @@
           <button type="button" data-theme="light">Day</button>
           <button type="button" data-theme="sepia">Parchment</button>
           <button type="button" data-theme="dark">Night</button>
+          <button type="button" data-theme="tekhelet">Tekhelet</button>
+          <button type="button" data-theme="onyx">Onyx</button>
         </div>
         <h3>Original text</h3>
         <label class="row">Hebrew vowel points <input type="checkbox" id="optPoints" checked></label>
