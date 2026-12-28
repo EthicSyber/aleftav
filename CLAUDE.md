@@ -186,7 +186,8 @@ See `NOTICE.md`.
   `--gold-2` for ornaments) and tekhelet blue (`--accent`). There are five themes, `light` (Day), `sepia`
   (Parchment), `dark` (Night), `tekhelet` (white, blue and gold) and `onyx` (black, white and gold); keep
   these internal names, because users' saved choice uses them. Onyx is the second dark theme: every
-  `:root[data-theme="dark"] …` rule must also name `onyx`.
+  `:root[data-theme="dark"] …` rule must also name `onyx`. Each theme has the verse behind its name
+  (`THEME_VERSES` in app.js; the toggle names in `mkdocs.yml`): keep them in step when adding a theme.
   - Gold text must keep at least 4.5:1 contrast on its page colour.
   - Scripture pages carry the gold ornaments: the menorah under the title, gold verse numbers, and
     Psalm 119:105 at the foot.

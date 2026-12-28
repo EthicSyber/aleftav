@@ -658,3 +658,16 @@ a.chip { text-decoration: none; display: inline-flex; align-items: center; font-
 /* Five themes: a small grid in the settings menu */
 .menu-pop .seg[aria-label="Theme"] { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
 .menu-pop .seg[aria-label="Theme"] button { white-space: nowrap; }
+
+/* The verse behind each theme's name, under the theme buttons */
+.theme-verse { margin: -2px 0 12px; padding: 8px 10px; border-left: 2px solid var(--gold-2); background: var(--gold-soft);
+  border-radius: 0 8px 8px 0; font: italic 14px/1.5 var(--font-read); color: var(--ink-2); max-width: 300px; }
+.theme-verse q { quotes: "“" "”"; }
+.theme-verse .tv-ref { display: inline; margin-left: 4px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: 600 11px var(--font-ui); letter-spacing: .05em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.theme-verse .tv-ref:hover { text-decoration: underline; }
+/* On a phone the settings menu is anchored to the screen, so it can't run off the left edge */
+@media (max-width: 600px) {
+  .menu-pop { position: fixed; left: 12px; right: 12px; top: 112px; width: auto; max-height: calc(100vh - 130px); overflow-y: auto; }
+  .theme-verse { max-width: none; }
+}

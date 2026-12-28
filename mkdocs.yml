@@ -47,32 +47,32 @@ theme:
       primary: indigo
       toggle:
         icon: material/white-balance-sunny
-        name: "Theme: Day (click for Parchment)"
+        name: "Theme: Day · “God called the light Day” (Genesis 1:5) · click for Parchment"
     # Parchment
     - scheme: parchment
       primary: indigo
       toggle:
         icon: material/book-open-page-variant-outline
-        name: "Theme: Parchment (click for Night)"
+        name: "Theme: Parchment · “especially the parchments” (2 Timothy 4:13) · click for Night"
     # Night (follows the device's dark setting on a first visit)
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       primary: indigo
       toggle:
         icon: material/weather-night
-        name: "Theme: Night (click for Tekhelet)"
+        name: "Theme: Night · “meditate day and night” (Psalm 1:2) · click for Tekhelet"
     # Tekhelet: white, blue and gold
     - scheme: default
       primary: blue
       toggle:
         icon: material/water-outline
-        name: "Theme: Tekhelet (click for Onyx)"
+        name: "Theme: Tekhelet · “a ribband of blue” (Numbers 15:38) · click for Onyx"
     # Onyx: black, white and gold
     - scheme: slate
       primary: black
       toggle:
         icon: material/diamond-stone
-        name: "Theme: Onyx (click for Day)"
+        name: "Theme: Onyx · “two onyx stones” (Exodus 28:9) · click for Day"
   features:
     - navigation.sections
     - navigation.top

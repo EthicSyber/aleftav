@@ -117,8 +117,8 @@ Your browser opens the site. The top row has the sections, search, settings, and
   `jn 3 16` → John 3:16, `1st John 4`, `II Kings 2`, `Psalm 23`). Pick one, or press Enter. A word search is
   always the last suggestion.
 - **Previous / Next** buttons are at the top and at the end of every chapter.
-- **⚙︎ Settings** has the theme (Day, Parchment, Night, Tekhelet or Onyx), Hebrew vowel points and accent
-  marks, and text size.
+- **⚙︎ Settings** has the theme (Day, Parchment, Night, Tekhelet or Onyx), each with the verse behind its
+  name (Onyx: the two onyx stones of Exodus 28:9), Hebrew vowel points and accent marks, and text size.
 - Tap any Hebrew, Aramaic or Greek word to study it. Tap a verse number for notes and highlights.
 
 | Option | Default | |

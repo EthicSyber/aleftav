@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.9
+
+- **Each theme carries the verse behind its name.** In ⚙︎ Settings, under the theme buttons, with a link to
+  open it. Point at another theme to preview its verse. The docs site shows them in the theme button's
+  tooltip.
+  - **Day:** “And God called the light Day” (Genesis 1:5)
+  - **Parchment:** “the books, but especially the parchments” (2 Timothy 4:13)
+  - **Night:** “in his law doth he meditate day and night” (Psalm 1:2)
+  - **Tekhelet:** “a ribband of blue” (Numbers 15:38)
+  - **Onyx:** “two onyx stones … the names of the children of Israel” (Exodus 28:9)
+- **Fix:** on a phone, the settings menu no longer runs off the left edge of the screen.
+
 ## 0.1.8
 
 - **Go to any book, chapter or verse from the search box.** It suggests them as you type: `ge` → Genesis,

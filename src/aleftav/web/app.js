@@ -241,11 +241,24 @@ function buildTopbar() {
   const btn = $("#settingsBtn"), pop = $("#settings");
   btn.addEventListener("click", () => { const o = pop.classList.toggle("open"); btn.setAttribute("aria-expanded", o); });
   document.addEventListener("click", e => { if (!e.target.closest(".menu")) { pop.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); } });
-  $$("[data-theme]", pop).forEach(b => b.addEventListener("click", () => {
-    document.documentElement.dataset.theme = b.dataset.theme;
-    try { localStorage.setItem("ss.theme", b.dataset.theme); } catch (e) {}
-    syncTopbar();
-  }));
+  $$("[data-theme]", pop).forEach(b => {
+    b.addEventListener("click", () => {
+      document.documentElement.dataset.theme = b.dataset.theme;
+      try { localStorage.setItem("ss.theme", b.dataset.theme); } catch (e) {}
+      syncTopbar();
+    });
+    // pointing at (or tabbing to) a theme shows its verse; leaving shows the chosen theme's again
+    b.addEventListener("mouseenter", () => themeVerse(b.dataset.theme));
+    b.addEventListener("focus", () => themeVerse(b.dataset.theme));
+    b.addEventListener("mouseleave", () => themeVerse());
+    b.addEventListener("blur", () => themeVerse());
+  });
+  $("#themeVerse").addEventListener("click", e => {
+    const a = e.target.closest("[data-go]");
+    if (!a) return;
+    pop.classList.remove("open"); btn.setAttribute("aria-expanded", "false");
+    go(a.dataset.go, +a.dataset.goverse);
+  });
   const bind = (id, key, num) => {
     const el = $(id);
     if (num) el.value = S.opts[key]; else el.checked = S.opts[key];
@@ -367,6 +380,21 @@ function syncTopbar() {
   if (!extra) { $$("#trChips [data-tr]").forEach(b => b.setAttribute("aria-pressed", String(S.trs.includes(b.dataset.tr)))); syncOrigChip(); }
   const theme = document.documentElement.dataset.theme || "light";
   $$("#settings [data-theme]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.theme === theme)));
+  themeVerse();
+}
+/* Each theme carries the verse behind its name (KJV). */
+const THEME_VERSES = {
+  light: ["Gen.1", 5, "And God called the light Day", "Genesis 1:5"],
+  sepia: ["2Ti.4", 13, "the books, but especially the parchments", "2 Timothy 4:13"],
+  dark: ["Psa.1", 2, "in his law doth he meditate day and night", "Psalm 1:2"],
+  tekhelet: ["Num.15", 38, "put upon the fringe of the borders a ribband of blue", "Numbers 15:38"],
+  onyx: ["Exo.28", 9, "take two onyx stones, and grave on them the names of the children of Israel", "Exodus 28:9"],
+};
+function themeVerse(theme) {
+  const t = theme || document.documentElement.dataset.theme || "light", tv = THEME_VERSES[t], el = $("#themeVerse");
+  if (!el || !tv || el.dataset.t === t) return;          // unchanged: don't redraw (a click may be landing on it)
+  el.dataset.t = t;
+  el.innerHTML = `<q>${esc(tv[2])}</q> <button type="button" class="tv-ref" data-go="${tv[0]}" data-goverse="${tv[1]}" title="Open ${esc(tv[3])}">${esc(tv[3])}</button>`;
 }
 function applySize() { document.documentElement.style.setProperty("--read-size", S.opts.size + "px"); }
 
